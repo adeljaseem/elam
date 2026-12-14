@@ -1,0 +1,13 @@
+{
+  "name": "ELAM — Good things from our kitchen",
+  "short_name": "ELAM",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF6E4",
+  "theme_color": "#FFC23D",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

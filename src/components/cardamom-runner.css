@@ -1,0 +1,28 @@
+.cardamom-runner {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 24;
+  width: 48px;
+  height: 54px;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none !important;
+  user-select: none;
+  contain: layout style;
+  transition: opacity 160ms ease-out;
+  will-change: transform;
+}
+.cardamom-runner[data-active="true"] { opacity: 1; }
+.cardamom-runner svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none !important; filter: drop-shadow(0 1px 0 #fff6e4b3); }
+.cardamom-runner__leg path, .cardamom-runner__arm path { stroke: #0f5257; stroke-width: 45; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.cardamom-runner__arm path { stroke-width: 36; }
+/* The existing logo has a blink animation; the runner sleeps completely at rest. */
+.cardamom-runner .pod-eyes { animation: none !important; }
+html.menu-open .cardamom-runner, html[data-motion="off"] .cardamom-runner { visibility: hidden; opacity: 0; transition: none; }
+@media (pointer: coarse) {
+  .cardamom-runner { width: 40px; height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cardamom-runner { display: none; transition: none; }
+}

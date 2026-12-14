@@ -1,0 +1,273 @@
+.order-list-head,
+.order-search,
+.order-list a,
+.order-lines li {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  justify-content: space-between;
+}
+.copy-field {
+  display: grid;
+  gap: 0.55rem;
+  justify-items: start;
+}
+.copy-field label {
+  width: 100%;
+}
+.order-search {
+  align-items: flex-end;
+}
+.order-search input {
+  width: 11rem;
+}
+.order-list,
+.order-lines,
+.order-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+}
+.order-list li,
+.order-lines li,
+.shipment-entry {
+  border-top: 1px solid var(--line);
+  padding: 0.85rem 0;
+}
+.order-list a {
+  border-radius: 8px;
+  padding: 0.3rem;
+}
+.order-list a:hover {
+  background: var(--paper2);
+}
+.order-list a > div,
+.order-lines li > div {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+}
+.order-list a > div:last-child,
+.order-lines li > div:last-child {
+  justify-items: end;
+  text-align: right;
+}
+.order-list span,
+.order-lines span,
+.order-timeline time {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.stage-pill {
+  display: inline-block;
+  background: #e0e9c9;
+  color: var(--ink);
+  padding: 0.16rem 0.65rem;
+  border-radius: 1rem;
+  font-size: 0.87rem;
+}
+.order-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 1.2rem;
+  margin-top: 0.6rem;
+}
+.order-layout > .stack {
+  align-content: start;
+}
+.order-layout .admin-card p {
+  overflow-wrap: anywhere;
+}
+.order-layout address {
+  font-style: normal;
+  display: grid;
+  margin-top: 0.7rem;
+}
+.order-timeline li {
+  padding: 0 0 1.15rem 1.2rem;
+  border-left: 1px solid #9aaa97;
+  position: relative;
+}
+.order-timeline li:before {
+  content: '';
+  position: absolute;
+  left: -0.27rem;
+  top: 0.48rem;
+  width: 0.47rem;
+  height: 0.47rem;
+  border-radius: 50%;
+  background: var(--red);
+}
+.order-timeline time {
+  display: block;
+}
+.order-timeline p {
+  margin: 0.25rem 0 0;
+}
+.order-timeline li:last-child {
+  padding-bottom: 0;
+}
+.preparation-note {
+  margin: 0.6rem 0;
+  padding: 0.65rem 1rem;
+  border-left: 3px solid var(--red);
+  background: #f2e7cb;
+}
+.postal-ticket {
+  margin-bottom: 1rem;
+}
+@media (max-width: 750px) {
+  .order-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .order-list-head {
+    display: grid;
+  }
+  .order-search {
+    justify-content: flex-start;
+  }
+  .order-search input {
+    width: 100%;
+  }
+  .order-list a {
+    align-items: start;
+  }
+  .order-board {
+    padding: 1rem;
+  }
+  .admin-nav {
+    gap: 0.2rem;
+  }
+  .order-layout .admin-card {
+    padding: 1rem;
+  }
+  .order-list span {
+    font-size: 0.8rem;
+  }
+}
+
+/* Cart spacing is scoped here: the Playful theme gives former list rows a
+   complete card border, so they need inline padding as well as block padding. */
+.cart-page.page-pad {
+  padding-block: clamp(2rem, 4vw, 3.75rem) clamp(3rem, 6vw, 5rem);
+}
+.cart-page > .page-intro {
+  margin-bottom: clamp(1.6rem, 2.8vw, 2.4rem);
+}
+.cart-page .cart-grid {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: start;
+}
+.cart-page .cart-items {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.cart-page .cart-line {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem 1.25rem;
+  padding: clamp(1.1rem, 2.6vw, 1.8rem);
+  min-width: 0;
+  align-items: start;
+}
+.cart-page .cart-item-copy {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cart-page .cart-item-copy h3 {
+  line-height: 1.15;
+}
+.cart-page .cart-item-copy p {
+  margin: 0;
+}
+.cart-page .cart-line-total {
+  min-width: 0;
+  max-width: 11ch;
+  text-align: end;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.cart-page .cart-edits {
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.25rem;
+  min-width: 0;
+  align-items: center;
+}
+.cart-page .cart-edits form {
+  flex-wrap: wrap;
+  gap: 0.65rem 0.9rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.cart-page .cart-quantity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.cart-page .cart-edits input:not([type='checkbox']):not([type='radio']):not([type='hidden']) {
+  min-height: 48px;
+  width: 4.5rem;
+}
+.cart-page .cart-edits .text-button {
+  min-height: 48px;
+  max-width: 100%;
+  padding-inline: 0.25rem;
+}
+.cart-page .cart-edits form > [aria-live] {
+  flex-basis: 100%;
+  min-width: 0;
+}
+.cart-page .cart-edits form > [aria-live]:empty {
+  display: none;
+}
+.cart-page .cart-summary {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: clamp(1.1rem, 2.6vw, 1.8rem);
+}
+.cart-page .cart-summary > h2,
+.cart-page .cart-summary p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.cart-page .cart-summary .sum {
+  padding: 0.9rem 1rem;
+  gap: 1rem;
+  align-items: center;
+}
+.cart-page .cart-summary .sum > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cart-page .cart-summary .sum > strong {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.cart-page .cart-summary-copy {
+  display: grid;
+  gap: 0.65rem;
+}
+.cart-page .cart-summary > .button {
+  justify-self: start;
+  max-width: 100%;
+  margin-top: 0.25rem;
+}
+@media (max-width: 900px) {
+  .cart-page .cart-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}
+@media (max-width: 480px) {
+  .cart-page .cart-line {
+    column-gap: 0.75rem;
+  }
+  .cart-page .cart-summary > .button {
+    width: 100%;
+    justify-self: stretch;
+  }
+}

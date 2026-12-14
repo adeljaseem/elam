@@ -1,0 +1,97 @@
+# ELAM Website 2.6.4
+
+ELAM is the family food storefront from Jannath Food Products. This release adds a free Netlify deployment path with scheduled payment recovery, while retaining the production fixes from 2.6.3. The scrolling jar and cardamom companion are retained.
+
+**Deploying now? Start with [the complete production guide](docs/go-live-2.6.4.md)** for Netlify Free, Supabase Free, usage limits, Razorpay Test/Live setup and final checks. The frontend and backend deploy together. Use Node 24; the tested runtime is 24.22.3.
+
+**You do not need Razorpay credentials or a completed public shop profile to open manual UPI ordering.** You need a valid receiving UPI ID/payee name, working shop/database and delivery settings, stock, and the two ordering switches.
+
+## Install the matching 2.6.4 patch
+
+Stop the server and follow [Upgrade to 2.6.4](docs/upgrade-2.6.4.md). The patch installer checks affected files, backs up changed source and leaves `.env.local` untouched.
+
+**No new SQL is required for this release.** If the 2.5.2 database upgrade through migration 013 already completed, keep that database. If it never completed, finish the separate [2.5.2 database update](docs/upgrade-2.5.2.md).
+
+After applying the patch, run:
+
+```bash
+npm ci
+npm run check
+npm run dev:local
+```
+
+Confirm **ELAM Pantry 2.6.4** in the terminal and [the version page](http://127.0.0.1:3107/version). Check the checkout spacing, admin forms and homepage, then follow the production guide for hosted settings.
+
+## Check your first Razorpay test
+
+A direct UPI QR belongs to the manual payment flow. After configuring the actual Test keys and separate webhook secret, restart, confirm **Razorpay test credentials** in admin and place a new test order. Existing manual orders remain manual. See [First Razorpay test](docs/razorpay-first-test.md) for exact steps and the expected screen.
+
+## Open manual UPI ordering now
+
+Keep your existing Supabase values and valid `ELAM_BAG_SECRET`. Add or update these entries in your private `.env.local` without duplicating names:
+
+```dotenv
+ELAM_PAYMENT_PROVIDER=auto
+ELAM_MERCHANT_UPI_ID=YOUR_REAL_RECEIVING_UPI_ID
+ELAM_UPI_PAYEE_NAME=YOUR_REAL_PAYEE_NAME
+ENABLE_CHECKOUT=true
+```
+
+Replace the placeholders with your real receiving details. Restart the server, configure Kerala delivery, publish a product with an enabled priced size and available stock/capacity, then tick **Open ordering** in admin and save. Public shop-profile fields are optional and can be expanded/completed later.
+
+With incomplete or absent Razorpay settings, `auto` selects the manual UPI flow. A buyer can place an order and pay its QR/app link. **An administrator must check the actual bank credit and confirm the payment.** A buyer pressing Check payment status does not itself verify the transfer.
+
+If you want manual UPI even when Razorpay credentials are present, set `ELAM_PAYMENT_PROVIDER=manual_upi`. No cash-on-delivery or pay-later flow is added.
+
+## How payment selection works
+
+| Setting | New orders |
+| --- | --- |
+| `auto`, or unset | Razorpay when all gateway settings meet the required format; otherwise manual UPI. |
+| `razorpay` from an existing configuration | Same setup fallback when gateway settings are missing/incomplete. |
+| `manual_upi` | Manual UPI, even if gateway credentials are present. |
+| Any other value | Configuration error; correct the value. |
+
+Gateway settings mean a recognized Test/Live Key ID, a nonempty Key Secret and a webhook secret of at least 32 characters. This local check does not prove the account is approved or the keys work. Manual UPI still needs a valid receiving address and payee name.
+
+**The selection happens when a new order is created.** Historical orders retain their provider. A Razorpay timeout, failed payment or invalid provider response does not switch that saved order to a second QR/payment method. Use the existing order's status action to reconcile an uncertain payment.
+
+When you are ready for automatic gateway confirmation, follow [Razorpay setup](docs/razorpay-setup.md). Use Test Mode on staging, then approved Live credentials. Keep the existing gateway configuration and retry schedule for unresolved Razorpay orders even if new orders are set to manual UPI.
+
+## What remains available
+
+The functional work from 2.5.0 remains: checkout recovery, reservation expiry, late-payment/cancellation handling, product facts and safe admin retries, password recovery, and navigation/button/image feedback. No theme redesign is introduced. See [current release notes](docs/upgrade-2.6.4.md) and [verification](docs/verification-2.6.4.md) for this patch.
+
+Products, photos, prices, sizes, stock, cooking capacity, delivery and community content remain editable in admin. Packed weight includes the container and packaging. Catalogue changes do not rewrite old order-line snapshots; paused or deleted managed products stay hidden publicly.
+
+Keep the existing administrator. For a new installation, create the intended user in Supabase Authentication and add that user's UUID:
+
+```sql
+insert into public.elam_admins(user_id)
+values ('YOUR-ADMIN-USER-UUID')
+on conflict do nothing;
+```
+
+Sign in at `/admin/login`. Follow [Administrator recovery](docs/admin-recovery.md) for password-reset configuration. No public admin registration is added.
+
+## Maintenance, refunds and fulfilment
+
+Availability queries release expired reservations. On **Netlify**, set **`ELAM_MAINTENANCE_DRIVER=netlify` and `ELAM_RUN_MAINTENANCE=false`**. The included five-minute scheduled function performs cleanup and dispatches due payment work to an authenticated background function. Netlify builds and runs the Next.js frontend/API together; no separate start command or backend service is needed. On an **always-on Node host**, use `ELAM_MAINTENANCE_DRIVER=node`, `ELAM_RUN_MAINTENANCE=true` and `npm run start:production`. See [Payment retries](docs/payment-retries.md); choose one maintenance driver.
+
+Manual UPI refunds are sent through the actual bank/UPI service and then recorded by staff. Razorpay refunds are initiated in Razorpay Dashboard and synchronized. ELAM does not send refund money automatically, and a refund does not automatically return physical stock.
+
+Staff update kitchen/shipping stages, enter the real postal article number and privately share the buyer's tracking link. Postal booking, delivery scans, order email/SMS and lot-level recall are not automated.
+
+## Guides
+
+| Guide | Purpose |
+| --- | --- |
+| [Upgrade](docs/upgrade-2.6.4.md) | Run the correct folder; preserve configuration and data. |
+| [First order](docs/start-here.md) | Open and check manual UPI ordering now. |
+| [Razorpay setup](docs/razorpay-setup.md) | Optional gateway setup for automatic confirmation. |
+| [Payment retries](docs/payment-retries.md) | Gateway retry scheduling and queue monitoring. |
+| [Launch checks](docs/launch.md) | Verify the chosen payment flow and deployed environment. |
+| [Release notes](docs/upgrade-2.6.4.md) | Production readiness, functional fixes and installation. |
+| [Verification](docs/verification-2.6.4.md) | Completed checks and external-service limits. |
+
+Keep `.env.local` private and out of shared archives. Use a Node-capable HTTPS host for production and do not share-cache private checkout/payment/admin responses. This release does not activate a provider account, configure your host or deploy automatically. Provider and hosting charges depend on your accounts.

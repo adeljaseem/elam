@@ -1,0 +1,135 @@
+{
+  "release": "2.5.3",
+  "baseline": "2.5.2",
+  "prepared_date": "2026-12-08",
+  "scope": "Cart spacing and documentation; payment backend, database and dependencies unchanged",
+  "typecheck": "passed",
+  "automated_tests": {
+    "passed": 132,
+    "failed": 0,
+    "skipped": 0,
+    "test_files": "unchanged from2.5.2"
+  },
+  "production_build": "passed",
+  "http_acceptance": {
+    "isolated": true,
+    "passed": true,
+    "failure": null,
+    "migrations": [
+      "001_elam.sql",
+      "002_orders.sql",
+      "003_community.sql",
+      "004_password_admin.sql",
+      "005_direct_upi.sql",
+      "006_kerala_simplified.sql",
+      "007_weights_and_catalogue.sql",
+      "008_community_deletions.sql",
+      "009_order_reliability.sql",
+      "010_razorpay_checkout.sql",
+      "011_admin_operations.sql",
+      "012_razorpay_inbox.sql",
+      "013_checkout_retry.sql"
+    ],
+    "results": [
+      {
+        "name": "Actual store, product, delivery and checkout routes render against all thirteen migrations",
+        "passed": true,
+        "ms": 173
+      },
+      {
+        "name": "Signed checkout creates one order and recovers after the bag clears and shop closes",
+        "passed": true,
+        "ms": 71
+      },
+      {
+        "name": "Gateway creation is bound to one provider order; invalid checkout signatures cannot mark paid",
+        "passed": true,
+        "ms": 24
+      },
+      {
+        "name": "Authenticated captured payment verifies through actual HTTP and consumes inventory exactly once",
+        "passed": true,
+        "ms": 48
+      },
+      {
+        "name": "Signed webhooks durably acknowledge, verify asynchronously and deduplicate delivery",
+        "passed": true,
+        "ms": 102
+      },
+      {
+        "name": "A processed provider refund updates finances without inventing physical returned stock",
+        "passed": true,
+        "ms": 45
+      },
+      {
+        "name": "Lost create response reconciles the stable receipt without sending a second create",
+        "passed": true,
+        "ms": 43
+      },
+      {
+        "name": "A temporary provider outage keeps the webhook durable and authenticated maintenance retries it",
+        "passed": true,
+        "ms": 109
+      },
+      {
+        "name": "A failed refund can clear its pending flag through a fresh authenticated status observation",
+        "passed": true,
+        "ms": 76
+      },
+      {
+        "name": "Cancelled late payments stay in review and cannot silently consume stock",
+        "passed": true,
+        "ms": 42
+      },
+      {
+        "name": "Only the signed-in owner can explicitly resume reviewed fulfilment after a fresh provider check",
+        "passed": true,
+        "ms": 61
+      },
+      {
+        "name": "A missing checkout proof column reports a safe schema diagnostic and the same attempt succeeds once after repair",
+        "passed": true,
+        "ms": 33
+      },
+      {
+        "name": "A missing checkout RPC is a schema failure rather than a misleading PIN rejection and reuses its attempt after repair",
+        "passed": true,
+        "ms": 41
+      },
+      {
+        "name": "A denied server lookup reports an access diagnostic without leaking database details and preserves retry identity",
+        "passed": true,
+        "ms": 30
+      },
+      {
+        "name": "Review-again retires an unplaced attempt idempotently and fences its late placement before a fresh quote can proceed",
+        "passed": true,
+        "ms": 46
+      },
+      {
+        "name": "Review-again recovers an already placed order instead of retiring it or allocating a second order",
+        "passed": true,
+        "ms": 29
+      },
+      {
+        "name": "Review-again rejects tampered proofs and foreign origins without retiring an authentic checkout",
+        "passed": true,
+        "ms": 28
+      },
+      {
+        "name": "An expired signed quote can be retired safely without creating an order or reserving stock",
+        "passed": true,
+        "ms": 19
+      }
+    ],
+    "browserResults": []
+  },
+  "preservation": {
+    "numbered_migrations_unchanged": 13,
+    "public_assets_unchanged": 36,
+    "font_files_unchanged": 2,
+    "payment_related_files_checked_unchanged": 12
+  },
+  "browser_acceptance": "Not run. Chromium launcher exists but its executable is absent; Playwright browser binaries are absent. No pixel/mobile-browser pass claimed.",
+  "real_provider_test": "Not run; actual HTTP acceptance uses an isolated SQL/auth/payment fixture. No real account or private environment accessed."
+}

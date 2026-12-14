@@ -1,0 +1,14 @@
+project_id = "elam-pantry"
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/admin/recovery", "http://127.0.0.1:3107/admin/recovery"]
+enable_signup = false
+minimum_password_length = 12
+[auth.email]
+enable_signup = false
+enable_confirmations = true
+
+[auth.mfa.totp]
+enroll_enabled = false
+verify_enabled = false

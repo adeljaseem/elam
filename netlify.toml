@@ -1,0 +1,14 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "24.22.3"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Credentials and payment flags belong in the Netlify dashboard, never here.
+# Set AWS_LAMBDA_JS_RUNTIME=nodejs24.x in the dashboard before the build.
+# Next.js is deployed by Netlify's automatically selected current adapter.

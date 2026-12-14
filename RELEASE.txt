@@ -1,0 +1,8 @@
+ELAM Website 2.4.0 — Playful edition
+Source baseline: ELAM Website 2.3.0.
+Change: new Direction 11 Playful identity (ഏലം logo with cardamom pod), mango/teal/cream theme,
+redesigned homepage, new animations, refreshed icons and brand kit.
+No new SQL. No changes to routes, ordering, payments or environment variables.
+Start: npm ci, npm run check, npm run dev:local
+Open: http://127.0.0.1:3107
+Read docs/upgrade-2.4.0.md before replacing an existing project.
