@@ -3,6 +3,7 @@ import { paymentBody, paymentFailure, paymentJson } from '@/lib/payment-http';
 import { uuidPattern } from '@/lib/checkout-proof';
 import { paymentOrder, razorpayConfiguration, applyProviderPayment, publicPaymentStatus } from '@/lib/razorpay/server';
 import { validCheckoutSignature } from '@/lib/razorpay/protocol';
+import { assertGatewayMode } from '@/lib/razorpay/mode';
 
 export async function POST(req: Request) {
   try {
@@ -11,6 +12,7 @@ export async function POST(req: Request) {
     if (typeof body.ticket !== 'string' || !uuidPattern.test(body.ticket)) throw new FormError('Invalid order.', 404);
     const order = await paymentOrder(body.ticket);
     const config = razorpayConfiguration();
+    assertGatewayMode(order, config.mode);
     if (typeof body.razorpay_payment_id !== 'string' || typeof body.razorpay_signature !== 'string' ||
       body.razorpay_order_id !== order.gateway_order_id || !order.gateway_order_id ||
       !validCheckoutSignature(order.gateway_order_id, body.razorpay_payment_id, body.razorpay_signature, config.keySecret)) {
@@ -20,5 +22,5 @@ export async function POST(req: Request) {
     if (payment.id !== body.razorpay_payment_id) throw new FormError('The payment could not be matched. Please check its status again.', 503);
     await applyProviderPayment(order, payment, config);
     return paymentJson(publicPaymentStatus(await paymentOrder(body.ticket)));
-  } catch (error) { return paymentFailure(error); }
+  } catch (error) { return paymentFailure(error, 'verify'); }
 }

@@ -18,6 +18,7 @@ export const fixtureConfig = {
   webhookSecret: 'isolated-fixture-webhook-secret-at-least-32-chars',
   bagSecret: 'isolated-fixture-bag-signing-secret-at-least-32-chars',
   maintenanceSecret: 'isolated-fixture-maintenance-secret-at-least-32-chars',
+  providerErrorMarker: 'isolated-provider-private-error-body-must-not-be-returned',
 };
 const q = name => { if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) throw Error('Unsupported fixture identifier'); return '"' + name + '"'; };
 const split = value => { let level = 0, start = 0; const items = []; for (let i = 0; i < value.length; i++) { if (value[i] === '(') level++; if (value[i] === ')') level--; if (value[i] === ',' && level === 0) { items.push(value.slice(start, i)); start = i + 1; } } items.push(value.slice(start)); return items; };
@@ -85,17 +86,27 @@ export async function startFixture() {
   const tokenPart = data => Buffer.from(JSON.stringify(data)).toString('base64url');
   const unsigned = tokenPart({ alg: 'HS256', typ: 'JWT' }) + '.' + tokenPart({ sub: cfg.owner, role: 'authenticated', aud: 'authenticated', aal: 'aal1', exp: Math.floor(Date.now() / 1000) + 3600, iat: Math.floor(Date.now() / 1000), iss: 'isolated-fixture' });
   const accessToken = unsigned + '.' + createHmac('sha256', 'isolated-auth-fixture').update(unsigned).digest('base64url');
-  const providerOrders = new Map(), payments = new Map(), refunds = new Map();
+  const providerOrders = new Map(), payments = new Map(), refunds = new Map(), providerRequests = [];
   let providerCounter = 0, paymentCounter = 0, refundCounter = 0, createRequests = 0;
-  const controls = { failNextCreateAfterCommit: false, failNextProviderRead: false, delayNextCheckoutPlaceMs: 0, delayNextQuoteMs: 0, delayNextWebhookEnqueueReplyMs: 0 };
+  const controls = { failNextCreateAfterCommit: false, failNextProviderRead: false, rejectNextProviderStatus: 0, delayNextCheckoutPlaceMs: 0, delayNextQuoteMs: 0, delayNextWebhookEnqueueReplyMs: 0 };
   const respond = (res, status, data, headers = {}) => { res.writeHead(status, { 'Content-Type': 'application/json', ...headers }); res.end(data === undefined ? '' : JSON.stringify(data)); };
   const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://127.0.0.1');
       if (url.pathname === '/health') return respond(res, 200, { ok: true });
       if (url.pathname.startsWith('/razorpay/v1/')) {
-        if (req.headers.authorization !== 'Basic ' + Buffer.from(cfg.keyId + ':' + cfg.keySecret).toString('base64')) return respond(res, 401, { error: 'fixture credentials required' });
         const path = url.pathname.slice('/razorpay/v1/'.length);
+        providerRequests.push({ method: req.method, path, query: url.searchParams.toString() });
+        if (req.headers.authorization !== 'Basic ' + Buffer.from(cfg.keyId + ':' + cfg.keySecret).toString('base64')) return respond(res, 401, { error: 'fixture credentials required' });
+        // Inject failure before a provider mutation. Private-looking fixture
+        // values verify that real HTTP handlers discard provider error bodies.
+        if (controls.rejectNextProviderStatus) {
+          const status = controls.rejectNextProviderStatus;
+          controls.rejectNextProviderStatus = 0;
+          if (!Number.isInteger(status) || status < 400 || status > 599) throw Error('Invalid fixture provider rejection');
+          return respond(res, status, { error: { code: 'FIXTURE_REJECTION', description: cfg.providerErrorMarker,
+            metadata: { key_secret: cfg.keySecret, customer_details: 'Fixture private customer details' } } });
+        }
         if (req.method === 'GET' && controls.failNextProviderRead) { controls.failNextProviderRead = false; return respond(res, 503, { error: 'Simulated temporary provider read failure' }); }
         if (path === 'orders' && req.method === 'POST') {
           const input = JSON.parse((await body(req)).toString());
@@ -175,7 +186,7 @@ export async function startFixture() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + server.address().port;
   return {
-    db, origin, migrations, controls, providerOrders, payments, refunds,
+    db, origin, migrations, controls, providerOrders, payments, refunds, providerRequests,
     get createRequests() { return createRequests; },
     payment(orderId, status = 'captured', overrides = {}) {
       const order = providerOrders.get(orderId); if (!order) throw Error('Fixture provider order missing');

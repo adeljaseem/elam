@@ -120,6 +120,17 @@ async function webhook(event, id, { signatureValid = true } = {}) {
   return customer().request('/api/payments/razorpay/webhook', { method: 'POST', body: raw, headers: { 'Content-Type': 'application/json', 'x-razorpay-signature': signed, 'x-razorpay-event-id': id } });
 }
 async function queueDone(key) { await until(async () => (await fixture.db.query('select state from public.elam_razorpay_inbox where event_key=$1', [key])).rows[0]?.state === 'done'); }
+function assertPrivatePaymentValuesAbsent(data) {
+  const serialized = JSON.stringify(data);
+  for (const value of [cfg.keyId, cfg.keySecret, cfg.webhookSecret, cfg.serviceKey, cfg.bagSecret, cfg.maintenanceSecret,
+    cfg.providerErrorMarker, 'Fixture private customer details']) {
+    assert.equal(serialized.includes(value), false, 'Payment diagnostic returned a private fixture value');
+  }
+}
+async function paymentState() {
+  return { orders: await orderCount(), providerOrders: fixture.providerOrders.size, providerCreates: fixture.createRequests,
+    payments: fixture.payments.size, refunds: fixture.refunds.size, stock: await stock() };
+}
 let browserResults = [];
 let failure = null;
 try {
@@ -389,6 +400,121 @@ try {
     assert.equal((await webhook(event, 'evt_delayed_enqueue')).status, 200);
     await queueDone(key);
     assert.deepEqual(await stock(), { stock_on_hand: before.stock_on_hand - 1, reserved: before.reserved - 1 });
+  });
+  let diagnosticsOwner;
+  await check('Razorpay connection diagnostics require administrator access and only read the deployed provider connection', async () => {
+    const endpoint = '/api/payments/razorpay/connection';
+    const before = await paymentState();
+    const callsBefore = fixture.providerRequests.length;
+    const guest = await customer().request(endpoint, { method: 'POST' });
+    assert.equal(guest.status, 403, JSON.stringify(guest.data));
+    for (const field of ['mode', 'selectedProvider', 'adminHelp']) assert.equal(Object.hasOwn(guest.data, field), false);
+    diagnosticsOwner = customer();
+    const login = await diagnosticsOwner.form('/api/session/login', { email: 'fixture@example.invalid', password: 'fixture-password-123' });
+    assert.equal(login.status, 200, JSON.stringify(login.data));
+    assert.equal(login.data.next, '/admin');
+    const foreign = await diagnosticsOwner.request(endpoint, { method: 'POST', headers: { Origin: 'https://untrusted.example.invalid' } });
+    assert.equal(foreign.status, 403, JSON.stringify(foreign.data));
+    for (const field of ['mode', 'selectedProvider', 'adminHelp']) assert.equal(Object.hasOwn(foreign.data, field), false);
+    assert.equal(fixture.providerRequests.length, callsBefore, 'Unauthorized diagnostics must not reach Razorpay');
+    const connected = await diagnosticsOwner.request(endpoint, { method: 'POST' });
+    assert.equal(connected.status, 200, JSON.stringify(connected.data));
+    assert.equal(connected.data.ok, true);
+    assert.equal(connected.data.mode, 'test');
+    assert.equal(connected.data.selectedProvider, 'razorpay');
+    assert.match(connected.data.adminHelp, /does not verify website approval, webhook delivery or payment capture/);
+    assert.equal(connected.headers.get('Cache-Control'), 'private, no-store');
+    assertPrivatePaymentValuesAbsent(connected.data);
+    assert.deepEqual(fixture.providerRequests.slice(callsBefore), [{ method: 'GET', path: 'orders', query: 'count=1' }]);
+    assert.deepEqual(await paymentState(), before, 'Connection diagnostics must not create orders, payments, refunds or stock changes');
+  });
+  await check('Authenticated diagnostics distinguish provider authentication, access and service failures without leaking response bodies', async () => {
+    const before = await paymentState();
+    const callsBefore = fixture.providerRequests.length;
+    for (const [status, code] of [[401, 'ELAM-RAZORPAY-AUTH'], [403, 'ELAM-RAZORPAY-ACCESS'], [503, 'ELAM-RAZORPAY-SERVICE']]) {
+      fixture.controls.rejectNextProviderStatus = status;
+      const rejected = await diagnosticsOwner.request('/api/payments/razorpay/connection', { method: 'POST' });
+      assert.equal(rejected.status, 503, JSON.stringify(rejected.data));
+      assert.equal(rejected.data.ok, false);
+      assert.equal(rejected.data.code, code);
+      assert.equal(rejected.data.mode, 'test');
+      assert.equal(rejected.data.selectedProvider, 'razorpay');
+      assert.ok(typeof rejected.data.adminHelp === 'string' && rejected.data.adminHelp.length > 0);
+      assertPrivatePaymentValuesAbsent(rejected.data);
+      assert.equal(fixture.controls.rejectNextProviderStatus, 0);
+    }
+    assert.equal(fixture.providerRequests.length, callsBefore + 3);
+    assert.ok(fixture.providerRequests.slice(callsBefore).every(call => call.method === 'GET' && call.path === 'orders' && call.query === 'count=1'));
+    assert.deepEqual(await paymentState(), before);
+  });
+  await check('A rejected Razorpay order reports authentication failure and the same saved checkout retries without duplicates or false payment', async () => {
+    const checkout = await newCheckout();
+    const localOrder = await orderFor(checkout.ticket);
+    const before = await paymentState();
+    const callsBefore = fixture.providerRequests.length;
+    fixture.controls.rejectNextProviderStatus = 401;
+    const rejected = await checkout.client.json('/api/payments/razorpay/order', { ticket: checkout.ticket });
+    assert.equal(rejected.status, 503, JSON.stringify(rejected.data));
+    assert.equal(rejected.data.code, 'ELAM-RAZORPAY-AUTH');
+    assert.match(rejected.data.message, /^Secure checkout could not open\./);
+    assert.doesNotMatch(rejected.data.message, /We could not confirm the payment status/);
+    assertPrivatePaymentValuesAbsent(rejected.data);
+    const unbound = await orderFor(checkout.ticket);
+    assert.equal(unbound.id, localOrder.id);
+    assert.equal(unbound.payment_status, 'pending');
+    assert.equal(unbound.inventory_committed, false);
+    assert.equal(unbound.gateway_order_id, null);
+    assert.equal(unbound.gateway_payment_id, null);
+    assert.equal(unbound.gateway_create_state, 'idle', 'An authoritative rejected create can retry safely');
+    assert.deepEqual(await paymentState(), before);
+    const pending = await checkout.client.json('/api/payments/status', { ticket: checkout.ticket });
+    assert.equal(pending.status, 200, JSON.stringify(pending.data));
+    assert.equal(pending.data.status, 'pending');
+    // The injected rejection is now cleared. Two customer retries must share
+    // one provider order and preserve the original ELAM order/ticket.
+    const recovered = await gateway(checkout);
+    const replay = await gateway(checkout);
+    assert.equal(replay.orderId, recovered.orderId);
+    const bound = await orderFor(checkout.ticket);
+    assert.equal(bound.id, localOrder.id);
+    assert.equal(bound.ticket, checkout.ticket);
+    assert.equal(bound.gateway_order_id, recovered.orderId);
+    assert.equal(bound.gateway_create_state, 'ready');
+    assert.equal(bound.payment_status, 'pending');
+    assert.equal(bound.inventory_committed, false);
+    assert.equal(bound.gateway_payment_id, null);
+    assert.deepEqual(await paymentState(), { ...before, providerOrders: before.providerOrders + 1, providerCreates: before.providerCreates + 1 });
+    const attemptedCreates = fixture.providerRequests.slice(callsBefore).filter(call => call.method === 'POST' && call.path === 'orders');
+    assert.equal(attemptedCreates.length, 2, 'One rejected create and one successful create; no blind duplicate on replay');
+  });
+  await check('Saved orders from a different Razorpay mode fail explicitly before any provider calls or new payment setup', async () => {
+    const checkout = await newCheckout();
+    const original = await orderFor(checkout.ticket);
+    const before = await paymentState();
+    const callsBefore = fixture.providerRequests.length;
+    // Fixture-only setup: an existing order was saved under another mode.
+    // The application must reject it, never rewrite it to the current mode.
+    await fixture.db.query("update public.elam_upi_orders set gateway_mode='live' where id=$1", [original.id]);
+    try {
+      for (const path of ['/api/payments/razorpay/order', '/api/payments/status']) {
+        const mismatch = await checkout.client.json(path, { ticket: checkout.ticket });
+        assert.equal(mismatch.status, 409, JSON.stringify(mismatch.data));
+        assert.equal(mismatch.data.code, 'ELAM-RAZORPAY-MODE');
+        assert.equal(mismatch.data.ok, false);
+        assertPrivatePaymentValuesAbsent(mismatch.data);
+      }
+      const unchanged = await orderFor(checkout.ticket);
+      assert.equal(unchanged.gateway_mode, 'live');
+      assert.equal(unchanged.gateway_order_id, null);
+      assert.equal(unchanged.gateway_payment_id, null);
+      assert.equal(unchanged.gateway_create_state, 'idle');
+      assert.equal(unchanged.payment_status, 'pending');
+      assert.equal(unchanged.inventory_committed, false);
+      assert.equal(fixture.providerRequests.length, callsBefore);
+      assert.deepEqual(await paymentState(), before);
+    } finally {
+      await fixture.db.query('update public.elam_upi_orders set gateway_mode=$1 where id=$2', [original.gateway_mode, original.id]);
+    }
   });
   if (process.argv.includes('--browser')) {
     const { runBrowserQa } = await import('./browser.mjs');

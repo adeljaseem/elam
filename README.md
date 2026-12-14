@@ -1,4 +1,6 @@
-# ELAM Website 2.6.4
+# ELAM Website 2.6.5
+
+**Payment setup error on the deployed site?** See [the 2.6.5 payment connection guide](docs/payment-connection-2.6.5.md). This patch adds an administrator-only connection check, actionable payment error codes and clear handling of an older Test order after a Live deployment. It does not change your credentials or confirm payments without verification.
 
 ELAM is the family food storefront from Jannath Food Products. This release adds a free Netlify deployment path with scheduled payment recovery, while retaining the production fixes from 2.6.3. The scrolling jar and cardamom companion are retained.
 
@@ -6,9 +8,9 @@ ELAM is the family food storefront from Jannath Food Products. This release adds
 
 **You do not need Razorpay credentials or a completed public shop profile to open manual UPI ordering.** You need a valid receiving UPI ID/payee name, working shop/database and delivery settings, stock, and the two ordering switches.
 
-## Install the matching 2.6.4 patch
+## Install the 2.6.5 payment patch
 
-Stop the server and follow [Upgrade to 2.6.4](docs/upgrade-2.6.4.md). The patch installer checks affected files, backs up changed source and leaves `.env.local` untouched.
+On the 2.6.4 source, stop the server and follow [the payment connection guide](docs/payment-connection-2.6.5.md). The patch installer checks affected files, backs up changed source and leaves `.env.local` untouched. For older source, first use the matching [2.6.4 upgrade](docs/upgrade-2.6.4.md).
 
 **No new SQL is required for this release.** If the 2.5.2 database upgrade through migration 013 already completed, keep that database. If it never completed, finish the separate [2.5.2 database update](docs/upgrade-2.5.2.md).
 
@@ -20,7 +22,7 @@ npm run check
 npm run dev:local
 ```
 
-Confirm **ELAM Pantry 2.6.4** in the terminal and [the version page](http://127.0.0.1:3107/version). Check the checkout spacing, admin forms and homepage, then follow the production guide for hosted settings.
+Confirm **ELAM Pantry 2.6.5** in the terminal and [the version page](http://127.0.0.1:3107/version). On the published site, use the administrator connection check to inspect the deployed Razorpay mode and API access.
 
 ## Check your first Razorpay test
 
@@ -60,7 +62,7 @@ When you are ready for automatic gateway confirmation, follow [Razorpay setup](d
 
 ## What remains available
 
-The functional work from 2.5.0 remains: checkout recovery, reservation expiry, late-payment/cancellation handling, product facts and safe admin retries, password recovery, and navigation/button/image feedback. No theme redesign is introduced. See [current release notes](docs/upgrade-2.6.4.md) and [verification](docs/verification-2.6.4.md) for this patch.
+The functional work from 2.5.0 remains: checkout recovery, reservation expiry, late-payment/cancellation handling, product facts and safe admin retries, password recovery, and navigation/button/image feedback. No theme redesign is introduced. See [current release notes](RELEASE-NOTES.md) and [payment patch verification](docs/payment-connection-2.6.5.md#verification).
 
 Products, photos, prices, sizes, stock, cooking capacity, delivery and community content remain editable in admin. Packed weight includes the container and packaging. Catalogue changes do not rewrite old order-line snapshots; paused or deleted managed products stay hidden publicly.
 
@@ -86,12 +88,13 @@ Staff update kitchen/shipping stages, enter the real postal article number and p
 
 | Guide | Purpose |
 | --- | --- |
-| [Upgrade](docs/upgrade-2.6.4.md) | Run the correct folder; preserve configuration and data. |
+| [Payment connection patch](docs/payment-connection-2.6.5.md) | Install 2.6.5 and diagnose the deployed payment connection. |
+| [Previous upgrade](docs/upgrade-2.6.4.md) | Upgrade older source before applying 2.6.5. |
 | [First order](docs/start-here.md) | Open and check manual UPI ordering now. |
 | [Razorpay setup](docs/razorpay-setup.md) | Optional gateway setup for automatic confirmation. |
 | [Payment retries](docs/payment-retries.md) | Gateway retry scheduling and queue monitoring. |
 | [Launch checks](docs/launch.md) | Verify the chosen payment flow and deployed environment. |
-| [Release notes](docs/upgrade-2.6.4.md) | Production readiness, functional fixes and installation. |
-| [Verification](docs/verification-2.6.4.md) | Completed checks and external-service limits. |
+| [Release notes](RELEASE-NOTES.md) | Current changes and previous release history. |
+| [Payment patch verification](docs/payment-connection-2.6.5.md#verification) | Completed checks and external-service limits for 2.6.5. |
 
 Keep `.env.local` private and out of shared archives. Use a Node-capable HTTPS host for production and do not share-cache private checkout/payment/admin responses. This release does not activate a provider account, configure your host or deploy automatically. Provider and hosting charges depend on your accounts.

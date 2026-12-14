@@ -1,8 +1,8 @@
-ELAM Website 2.4.0 — Playful edition
-Source baseline: ELAM Website 2.3.0.
-Change: new Direction 11 Playful identity (ഏലം logo with cardamom pod), mango/teal/cream theme,
-redesigned homepage, new animations, refreshed icons and brand kit.
-No new SQL. No changes to routes, ordering, payments or environment variables.
-Start: npm ci, npm run check, npm run dev:local
-Open: http://127.0.0.1:3107
-Read docs/upgrade-2.4.0.md before replacing an existing project.
+ELAM Website 2.6.5 — Payment connection repair and diagnostics
+Source baseline: ELAM Website 2.6.4.
+Prepared: 15 December 2026.
+Adds operation-specific payment errors, safe diagnostic codes and an administrator-only read-only Razorpay connection check.
+Explains existing Test/Live order mismatches before claiming payment setup.
+No new SQL migration, dependency or stylesheet change.
+Keep existing private environment and database data.
+Read docs/payment-connection-2.6.5.md for installation, production configuration and verification scope.

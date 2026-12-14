@@ -7,6 +7,8 @@ export const providerOrderPattern = /^order_[A-Za-z0-9]{6,80}$/;
 export const providerPaymentPattern = /^pay_[A-Za-z0-9]{6,80}$/;
 export const providerRefundPattern = /^rfnd_[A-Za-z0-9]{6,80}$/;
 
+export class GatewayIntegrityError extends Error {}
+
 export function validSignature(message: string | Uint8Array, signature: string, secret: string) {
   if (!/^[0-9a-f]{64}$/i.test(signature) || !secret) return false;
   const expected = createHmac('sha256', secret).update(message).digest();
@@ -22,7 +24,7 @@ export function gatewayReceipt(id: string) { return 'elam_' + id.replaceAll('-',
 export function assertProviderOrder(order: RazorpayOrder, expected: { id: string; total_paise: number }) {
   if (!order || !providerOrderPattern.test(order.id) || order.amount !== expected.total_paise || order.currency !== 'INR' ||
     order.receipt !== gatewayReceipt(expected.id) || order.notes?.elam_order_id !== expected.id) {
-    throw Error('The provider order does not match this ELAM order.');
+    throw new GatewayIntegrityError('The provider order does not match this ELAM order.');
   }
 }
 export function assertProviderPayment(payment: RazorpayPayment, expected: { gateway_order_id: string | null; total_paise: number }) {
@@ -30,9 +32,9 @@ export function assertProviderPayment(payment: RazorpayPayment, expected: { gate
     !providerOrderPattern.test(payment.order_id) || !providerPaymentPattern.test(payment.id) || payment.order_id !== expected.gateway_order_id ||
     payment.amount !== expected.total_paise || payment.currency !== 'INR' ||
     !['created', 'authorized', 'captured', 'refunded', 'failed'].includes(payment.status)) {
-    throw Error('The provider payment does not match this ELAM order.');
+    throw new GatewayIntegrityError('The provider payment does not match this ELAM order.');
   }
   if (['captured', 'refunded'].includes(payment.status) && payment.captured !== true) {
-    throw Error('The provider has not confirmed capture.');
+    throw new GatewayIntegrityError('The provider has not confirmed capture.');
   }
 }

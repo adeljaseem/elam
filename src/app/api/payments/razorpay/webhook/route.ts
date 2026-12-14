@@ -37,5 +37,5 @@ export async function POST(req: Request) {
       catch { console.warn('Payment notification processing deferred; the maintenance job will retry.'); }
     });
     return paymentJson({ received: true });
-  } catch (error) { return paymentFailure(error); }
+  } catch (error) { return paymentFailure(error, 'webhook'); }
 }

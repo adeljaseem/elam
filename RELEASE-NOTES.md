@@ -1,4 +1,12 @@
-# ELAM Website 2.6.4 · Release notes
+# ELAM Website 2.6.5 · Release notes
+
+Prepared 15 December 2026. Payment connection repair and diagnostics for the 2.6.4 source.
+
+Razorpay order-setup failures now show operation-specific feedback and a safe support code. Server logs distinguish authentication/access/request failures, provider outages, network failures, timeouts and unreadable responses without logging credentials or customer/payment records. The private admin Shop information tab includes a read-only check of the deployed API mode and credential acceptance. Existing Test/Live mismatches are explained before the payment claim RPC, whose authoritative checks remain intact.
+
+This patch preserves payment identity, signature/capture validation and uncertain-creation recovery. It has no database migration, dependency change or stylesheet change. It cannot replace the merchant's Netlify credentials or certify live provider approval; see [the connection guide](docs/payment-connection-2.6.5.md).
+
+## Previous release: 2.6.4
 
 Adds a Netlify Free deployment path for the existing frontend and backend, with a five-minute scheduled dispatcher and an authenticated background payment worker. Shared verification keeps the existing capture, amount/currency, refund, idempotency and reservation rules. Preview/unpublished contexts cannot run the worker. The launch checker supports the native schedule, and the included guide covers free usage limits, Supabase and Razorpay Test-to-Live setup.
 

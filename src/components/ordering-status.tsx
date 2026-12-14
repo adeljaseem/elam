@@ -1,5 +1,6 @@
 import Link from '@/components/pending-link';
 import type { OrderingCheck } from '@/lib/ordering-checks';
+import { RazorpayConnectionCheck } from './razorpay-connection-check';
 
 export function OrderingStatus({ status, detailed = false }: {
   status: { open: boolean; checks: OrderingCheck[] };
@@ -25,5 +26,6 @@ export function OrderingStatus({ status, detailed = false }: {
         {!check.ready && check.href && <Link className="text-link" href={check.href}>Open settings</Link>}
       </li>)}
     </ul> : blocked.length > 0 && <p className="help">Check: {blocked.map(check => check.label).join(', ')}.</p>}
+    {detailed && <RazorpayConnectionCheck />}
   </section>;
 }

@@ -13,5 +13,5 @@ export async function POST(req: Request) {
     return paymentJson({ keyId: result.keyId, mode: result.mode, orderId: result.providerOrder,
       amount: result.order.total_paise, currency: 'INR', reference: 'EL-' + String(result.order.order_no).padStart(6, '0'),
       prefill: { name: result.order.customer_name, contact: result.order.phone, ...(result.order.email ? { email: result.order.email } : {}) } });
-  } catch (error) { return paymentFailure(error); }
+  } catch (error) { return paymentFailure(error, 'order'); }
 }

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { eventDb } from '../supabase';
 import { FormError } from '../http';
 import { razorpayMode, razorpayConfigured, type PaymentMode } from '../payment-config';
+import { assertGatewayMode } from './mode';
 import { RazorpayClient, GatewayError } from './client';
 import { assertProviderOrder, gatewayReceipt, providerPaymentPattern, type RazorpayPayment } from './protocol';
 
@@ -15,7 +16,8 @@ export function razorpayConfiguration() {
   const keyId = process.env.RAZORPAY_KEY_ID || '';
   const keySecret = process.env.RAZORPAY_KEY_SECRET || '';
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || '';
-  if (!mode || !razorpayConfigured()) throw new FormError('This Razorpay order is awaiting its original payment configuration. Please contact ELAM; do not pay through another method.', 503);
+  if (!mode || !razorpayConfigured()) throw new FormError('This Razorpay order is awaiting its original payment configuration. Please contact ELAM; do not pay through another method. Reference: ELAM-RAZORPAY-CONFIG.', 503, 'ELAM-RAZORPAY-CONFIG');
+  if (keySecret !== keySecret.trim()) throw new FormError('Secure payment needs a shop configuration update. Please contact ELAM; do not pay through another method. Reference: ELAM-RAZORPAY-CONFIG.', 503, 'ELAM-RAZORPAY-CONFIG');
   return { mode, keyId, keySecret, webhookSecret, api: new RazorpayClient(keyId, keySecret) };
 }
 
@@ -24,12 +26,6 @@ export async function paymentOrder(ticket: string): Promise<PaymentOrder> {
   if (error) throw new FormError('Your order could not be loaded. Please check again.', 503);
   if (!data) throw new FormError('Order not found.', 404);
   return data as PaymentOrder;
-}
-
-function sameMode(order: PaymentOrder, mode: PaymentMode) {
-  if (order.payment_provider !== 'razorpay' || order.gateway_mode !== mode) {
-    throw new FormError('This order belongs to a different payment mode. Contact ELAM with your order reference.', 409);
-  }
 }
 
 async function bindOrder(order: PaymentOrder, provider: Awaited<ReturnType<RazorpayClient['getOrder']>>, mode: PaymentMode) {
@@ -45,11 +41,12 @@ async function bindOrder(order: PaymentOrder, provider: Awaited<ReturnType<Razor
 /** A creation timeout is recovered by receipt lookup, never a blind second POST. */
 export async function ensureGatewayOrder(ticket: string) {
   const config = razorpayConfiguration();
+  assertGatewayMode(await paymentOrder(ticket), config.mode);
   const lease = randomUUID();
   const { data, error } = await eventDb().rpc('elam_gateway_claim', { p_ticket: ticket, p_mode: config.mode, p_lease: lease });
   if (error || !data?.order) throw new FormError('Payment instructions could not be prepared. Refresh this order and try again.', 409);
   const order = data.order as PaymentOrder;
-  sameMode(order, config.mode);
+  assertGatewayMode(order, config.mode);
   if (data.action === 'resolved') return { order, next: '/track/' + ticket };
   if (data.action === 'expired') throw new FormError('The reservation has ended. Check payment status if you already paid; otherwise contact ELAM before paying.', 409);
   if (data.action === 'wait') throw new FormError('Payment instructions are being prepared. Please wait a moment and try again.', 409);
@@ -93,7 +90,7 @@ export async function applyProviderPayment(order: PaymentOrder, payment: Razorpa
 }
 
 export async function reconcileGatewayOrder(order: PaymentOrder, config = razorpayConfiguration()) {
-  sameMode(order, config.mode);
+  assertGatewayMode(order, config.mode);
   if (!order.gateway_order_id) {
     if (order.gateway_create_state === 'idle') return order;
     const found = await config.api.findOrders(gatewayReceipt(order.id));

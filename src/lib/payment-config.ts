@@ -12,6 +12,7 @@ export function razorpayConfigurationIssues(env: Env = process.env): string[] {
   const issues: string[] = [];
   if (!razorpayMode(env)) issues.push('RAZORPAY_KEY_ID needs the actual rzp_test_ or rzp_live_ key from Razorpay');
   if (!env.RAZORPAY_KEY_SECRET?.trim()) issues.push('RAZORPAY_KEY_SECRET is missing');
+  else if (env.RAZORPAY_KEY_SECRET !== env.RAZORPAY_KEY_SECRET.trim()) issues.push('RAZORPAY_KEY_SECRET has surrounding spaces or line breaks; paste the exact API secret');
   if ((env.RAZORPAY_WEBHOOK_SECRET || '').trim().length < 32) issues.push('RAZORPAY_WEBHOOK_SECRET needs a separate secret of at least 32 characters');
   return issues;
 }
