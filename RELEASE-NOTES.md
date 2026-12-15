@@ -1,3 +1,17 @@
+# ELAM Website 2.6.6 · Release notes
+
+Prepared 15 December 2026. Starting catalogue, made-to-order sizes and weight-based Kerala delivery.
+
+- Twelve varieties with 200 g, 500 g and 1 kg draft packs; thirty-six price points. Exact known ingredients are prepared without invented stock, packed weights, shelf life or photographs.
+- A one-time, transaction-protected import changes the agreed prices on matching existing sizes, preserves existing Dates prices while its supplier cost is unknown, and hides other old sizes without deleting their order history.
+- Migration 014 permits blank shipping weights only on inactive drafts and adds optional verified delivery bands. Quote and order placement use the same combined delivery-and-packing charge. Existing flat rates and PIN exceptions remain unchanged until reviewed.
+- Customer copy distinguishes product prices from delivery and packing. Preparation wording also fits the two brined products.
+- Existing payment, reservation, admin authentication, photo compression and UI styles remain intact.
+
+Use [the launch guide](docs/catalogue/launch-guide.md). SQL files must be applied separately in Supabase; the source installer never connects to the database.
+
+---
+
 # ELAM Website 2.6.5 · Release notes
 
 Prepared 15 December 2026. Payment connection repair and diagnostics for the 2.6.4 source.

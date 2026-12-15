@@ -19,7 +19,7 @@ export default async function Cart({ searchParams }: { searchParams: Promise<{no
       <ActionForm action="/api/bag/remove"><input type="hidden" name="line" value={l.pack}/><Submit className="text-button" busyText="Removing…">Remove</Submit></ActionForm></div>
     </article>)}</div>
     <aside className="panel cart-summary" aria-labelledby="cart-summary-title"><h2 id="cart-summary-title">Order summary</h2><div className="sum"><span>{lines.some(l=>l.missing)?'Known item subtotal':'Subtotal'}</span><strong>{rupees(String(subtotal/100))}</strong></div>
-      <div className="cart-summary-copy"><p>We’ll show the exact postage and final amount before you pay. Your order is confirmed after payment verification.</p>
+      <div className="cart-summary-copy"><p>Your product price includes the bottle and seal. We’ll show delivery, outer packing and the final amount before you pay. Your order is confirmed after payment verification.</p>
       <p className="help">Up to 10 packs per order. Packed parcel weight is checked at checkout.</p></div>
       {open && lines.every(l=>l.available) ? <Link className="button" href="/checkout">Continue to delivery</Link> : <p>Ordering is currently closed or a pack needs updating.</p>}
     </aside></div> : <div className="empty"><h2>Your bag is empty.</h2><p>Explore the family’s pickles.</p><Link className="button" href="/shop">Visit the pantry</Link></div>}

@@ -1,20 +1,22 @@
-# ELAM Website 2.6.5
+# ELAM Website 2.6.6
 
 **Payment setup error on the deployed site?** See [the 2.6.5 payment connection guide](docs/payment-connection-2.6.5.md). This patch adds an administrator-only connection check, actionable payment error codes and clear handling of an older Test order after a Live deployment. It does not change your credentials or confirm payments without verification.
 
-ELAM is the family food storefront from Jannath Food Products. This release adds a free Netlify deployment path with scheduled payment recovery, while retaining the production fixes from 2.6.3. The scrolling jar and cardamom companion are retained.
+ELAM is the family food storefront from Jannath Food Products. This release adds the starting catalogue and optional weight-based delivery, retaining the free Netlify deployment path, scheduled payment recovery and earlier production fixes. The scrolling jar and cardamom companion are retained.
 
 **Deploying now? Start with [the complete production guide](docs/go-live-2.6.4.md)** for Netlify Free, Supabase Free, usage limits, Razorpay Test/Live setup and final checks. The frontend and backend deploy together. Use Node 24; the tested runtime is 24.22.3.
 
 **You do not need Razorpay credentials or a completed public shop profile to open manual UPI ordering.** You need a valid receiving UPI ID/payee name, working shop/database and delivery settings, stock, and the two ordering switches.
 
-## Install the 2.6.5 payment patch
+## Add the starting catalogue (2.6.6)
 
-On the 2.6.4 source, stop the server and follow [the payment connection guide](docs/payment-connection-2.6.5.md). The patch installer checks affected files, backs up changed source and leaves `.env.local` untouched. For older source, first use the matching [2.6.4 upgrade](docs/upgrade-2.6.4.md).
+Read [the catalogue, pricing and delivery guide](docs/catalogue/launch-guide.md). This release adds twelve named varieties with 200 g, 500 g and 1 kg draft sizes, made-to-order preparation, nullable unmeasured draft weights and optional weight-based Kerala delivery. Existing branding and styles are retained.
 
-**No new SQL is required for this release.** If the 2.5.2 database upgrade through migration 013 already completed, keep that database. If it never completed, finish the separate [2.5.2 database update](docs/upgrade-2.5.2.md).
+Apply `supabase/migrations/014_catalog_delivery.sql` after migrations 001–013, then the two files in `supabase/seeds/` in the order shown in the guide. New product sizes stay hidden with zero preparation capacity until you enter measured shipping weights and kitchen capacity. The import updates existing matching prices once, except tentative Dates prices; it keeps IDs, photos, reservations and historical orders. It does not activate the suggested delivery profile.
 
-After applying the patch, run:
+If an older database still needs the 2.5.2 upgrade helper, run it before migration 014, not afterwards. Its earlier schema fingerprint intentionally does not describe the new tables.
+
+After applying the source patch:
 
 ```bash
 npm ci
@@ -22,7 +24,7 @@ npm run check
 npm run dev:local
 ```
 
-Confirm **ELAM Pantry 2.6.5** in the terminal and [the version page](http://127.0.0.1:3107/version). On the published site, use the administrator connection check to inspect the deployed Razorpay mode and API access.
+Confirm **ELAM Pantry 2.6.6** in the terminal and on `/version`. The previous payment connection diagnostics and Netlify scheduled functions remain included. No environment-variable or payment-credential change is required for this release.
 
 ## Check your first Razorpay test
 

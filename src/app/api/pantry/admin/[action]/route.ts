@@ -7,12 +7,18 @@ import { productHandle } from '@/lib/product-handle';
 import { parsePackWeight } from '@/lib/pack-weight';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const money=(v:string)=>{if(!/^\d{1,7}(?:\.\d{1,2})?$/.test(v))throw new FormError('Enter a valid INR price.');return Number(v.split('.')[0])*100+Number((v.split('.')[1]||'').padEnd(2,'0'));};
+const parcelGrams=(value:string)=>{
+ if(!/^\d{1,2}(?:\.\d{1,3})?$/.test(value))throw new FormError('Enter packed weight in kg, up to three decimal places.');
+ const [whole,fraction='']=value.split('.'),grams=Number(whole)*1000+Number(fraction.padEnd(3,'0'));
+ if(grams<1||grams>10000)throw new FormError('Choose a packed weight above zero and at most 10 kg.');
+ return grams;
+};
 export async function POST(req:Request,{params}:{params:Promise<{action:string}>}){
  let back='/admin',message='Saved.';
  try {
   requireOrigin(req);const staff=await adminSession();if(!staff)throw new FormError('Administrator sign-in required.',403);
   const {action}=await params;
-  if(!['product','publish','delete-product','delete-pack','pack','stock','photo','delete-photo','delivery','remove-delivery','delete-delivery','kerala-rate','close-kerala','add-kerala-pin','remove-kerala-pin','block-kerala-pin','verify','stage','cancel','refund'].includes(action))throw new FormError('Unknown action.',404);
+  if(!['product','publish','delete-product','delete-pack','pack','stock','photo','delete-photo','delivery','remove-delivery','delete-delivery','kerala-rate','weight-rates','close-kerala','add-kerala-pin','remove-kerala-pin','block-kerala-pin','verify','stage','cancel','refund'].includes(action))throw new FormError('Unknown action.',404);
   const f=await limitedForm(req,action==='photo'?6*1024*1024:30000);
   const db=eventDb();
   if(action==='product'){
@@ -66,10 +72,12 @@ export async function POST(req:Request,{params}:{params:Promise<{action:string}>
    let net:number;
    try{net=parsePackWeight(field(f,'net',20),field(f,'net_unit',2)||'g');}
    catch(e){throw new FormError(e instanceof Error?e.message:'Enter the pickle weight in grams or kilograms.');}
-   const shipping=integer(f,'shipping',net,10000),price_paise=money(field(f,'price',20));
+   const active=Boolean(id)&&f.get('active')==='on';
+   const shipping=field(f,'shipping',15)?integer(f,'shipping',net,10000):null,price_paise=money(field(f,'price',20));
+   if(active&&shipping===null)throw new FormError('Enter the measured packed weight before making this size available.');
    if(price_paise<100||price_paise>10000000)throw new FormError('Enter a price between ₹1 and ₹100,000.');
    const {error}=await db.rpc('elam_save_pack',{p_id:id||null,p_product:product,p_net:net,p_shipping:shipping,p_price:price_paise,
-    p_active:id?f.get('active')==='on':false,p_actor:staff.user.id});
+    p_active:active,p_actor:staff.user.id});
    if(error)throw new FormError(error.message.includes('already has that weight')?
     'This product already has that weight. Delete or change the duplicate size first.':
     error.message.includes('order history')?'This size has order history. Add a new size, then delete the old size if it is no longer sold.':
@@ -106,13 +114,27 @@ export async function POST(req:Request,{params}:{params:Promise<{action:string}>
    await db.storage.from('elam-products').remove([photo.path]);
   }else if(action==='kerala-rate'){
    back='/admin/delivery';const postage=money(field(f,'postage',15));
-   const kg=field(f,'max_weight_kg',12);
-   if(!/^\d{1,2}(?:\.\d{1,3})?$/.test(kg))throw new FormError('Enter a parcel limit in kg, up to three decimal places.');
-   const [whole,fraction='']=kg.split('.'),max_weight_grams=Number(whole)*1000+Number(fraction.padEnd(3,'0'));
-   if(max_weight_grams<1||max_weight_grams>10000)throw new FormError('Choose a parcel weight limit above zero and at most 10 kg.');
+   const max_weight_grams=parcelGrams(field(f,'max_weight_kg',12));
    if(postage>1000000||f.get('verified')!=='on')throw new FormError('Check Kerala service and the flat rate for your permitted parcel size.');
-   const {error}=await db.from('elam_delivery_regions').update({postage_paise:postage,max_weight_grams,enabled:true,reviewed_at:new Date().toISOString()}).eq('state_code','KL').select('state_code').single();
+   const {error}=await db.from('elam_delivery_regions').update({postage_paise:postage,max_weight_grams,rate_mode:'flat',enabled:true,reviewed_at:new Date().toISOString()}).eq('state_code','KL').select('state_code').single();
    if(error)throw new FormError('Could not open Kerala postage.',409);
+  }else if(action==='weight-rates'){
+   back='/admin/delivery';const max_weight_grams=parcelGrams(field(f,'max_weight_kg',12));
+   if(f.get('verified')!=='on')throw new FormError('Verify the postal service, tax and packing charges before using weight bands.');
+   const rates:{max_weight_grams:number;postage_paise:number;packing_paise:number}[]=[];
+   for(let i=0;i<20;i++){
+    const limit=field(f,'tier_'+i+'_max_kg',12),postal=field(f,'tier_'+i+'_postage',15),packing=field(f,'tier_'+i+'_packing',15);
+    if(!limit&&!postal&&!packing)continue;
+    if(!limit||!postal||!packing)throw new FormError('Complete all three fields in each weight band, or remove that band. Enter 0 for a charge you include elsewhere.');
+    const rate={max_weight_grams:parcelGrams(limit),postage_paise:money(postal),packing_paise:money(packing)};
+    if(rate.postage_paise+rate.packing_paise>1000000)throw new FormError('Delivery and packing together must be at most ₹10,000 per order.');
+    if(rates.some(r=>r.max_weight_grams===rate.max_weight_grams))throw new FormError('Use a different maximum weight for each band.');
+    rates.push(rate);
+   }
+   if(!rates.length||Math.max(...rates.map(r=>r.max_weight_grams))<max_weight_grams)throw new FormError('Add weight bands covering the full packed order limit.');
+   const {error}=await db.rpc('elam_save_delivery_weight_rates',{p_rates:rates,p_max_grams:max_weight_grams,p_verified:true,p_actor:staff.user.id});
+   if(error)throw new FormError('Could not save the delivery weight bands. Check their weights and charges, then retry.',409);
+   message='Verified weight bands are now used for delivery and outer packing. Existing PIN exceptions still take priority.';
   }else if(action==='close-kerala'){
    back='/admin/delivery';const {error}=await db.from('elam_delivery_regions').update({enabled:false}).eq('state_code','KL');
    if(error)throw new FormError('Could not pause Kerala delivery.',409);

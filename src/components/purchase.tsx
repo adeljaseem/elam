@@ -47,7 +47,7 @@ export function Purchase({ p, open }: { p: Product; open: boolean }) {
           ? 'Online ordering is not open yet.'
           : v?.available
             ? p.preparation === 'to_order'
-              ? 'Cooking slots available'
+              ? 'Preparation slots available'
               : 'In stock'
             : 'This size is sold out.'}
       </p>

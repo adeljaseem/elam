@@ -66,7 +66,7 @@ export function CheckoutForm({ open, provider, previousAttempt = '', previousNex
     clearPendingCheckout(attempt);
     attemptedOrder.current = null;
     setQuote(null); setUncertain(false); setRecoveryOnly(false); setRecoveryAttempt(''); setError('');
-    setNotice('Your earlier checkout is closed. Review your delivery details and check the current postage and total.');
+    setNotice('Your earlier checkout is closed. Review your delivery details and check the current delivery charge and total.');
   }
 
   async function reviewAgain() {
@@ -123,7 +123,7 @@ export function CheckoutForm({ open, provider, previousAttempt = '', previousNex
     if (recoveryOnly) { await findEarlierOrder(); return; }
     if (!form.current || (!open && !uncertain)) return;
     const placing = Boolean(quote);
-    if (!progress.begin(placing ? 'Placing your order…' : 'Checking postage and total…')) return;
+    if (!progress.begin(placing ? 'Placing your order…' : 'Checking delivery and total…')) return;
     setError(''); setNotice('');
     let placeRequested = false;
     let orderReceived = false;
@@ -204,7 +204,7 @@ export function CheckoutForm({ open, provider, previousAttempt = '', previousNex
       } else {
         setQuote(null);
         setError(caught instanceof ClientRequestError && caught.kind === 'timeout'
-          ? 'Checking postage is taking too long. Your order has not been submitted. Please try checking again.'
+          ? 'Checking delivery is taking too long. Your order has not been submitted. Please try checking again.'
           : 'We could not check the total. Your order has not been submitted. Please try again.');
       }
     } finally { progress.finish(); }
@@ -226,11 +226,11 @@ export function CheckoutForm({ open, provider, previousAttempt = '', previousNex
       <p className="help">Delivery state: <strong>Kerala</strong>. We currently take postal orders within Kerala.</p>
       <label className="field">Kerala postal PIN<input name="pin" autoComplete="postal-code" inputMode="numeric" pattern="[1-9][0-9]{5}" maxLength={6} required/></label>
     </fieldset>
-    {quote && <div className="panel" role="status"><h2>Review your total</h2><p>Jars: {money(quote.subtotal)} · India Post: {money(quote.postage)}</p><p><strong>Exact amount to pay: {money(quote.total)}</strong></p><p className="help">Placing the order reserves your jars for 30 minutes. Payment instructions appear on the next screen.</p></div>}
+    {quote && <div className="panel" role="status"><h2>Review your total</h2><p>Products: {money(quote.subtotal)} · Delivery &amp; packing: {money(quote.postage)}</p><p><strong>Exact amount to pay: {money(quote.total)}</strong></p><p className="help">Placing the order reserves your packs for 30 minutes. Payment instructions appear on the next screen.</p></div>}
     <p className="help">{provider === 'razorpay' ? 'Secure payment opens after your total is confirmed. We update your order when Razorpay confirms the payment.' : 'Your order is pending until we verify the bank credit.'} Please do not pay twice.</p>
     {(quote || uncertain) && <p className="help">An interrupted order can be restored in this browser tab for up to 24 hours. Saved delivery details are removed when your order is confirmed.</p>}
     <button className="button" type="submit" disabled={!ready || (!open && !uncertain && !recoveryOnly) || progress.busy || Boolean(placedNext)} aria-busy={!ready || progress.busy}>
-      {(!ready || progress.busy) && <Spinner />}<span>{!ready ? 'Restoring checkout…' : progress.busy ? progress.label : placedNext ? 'Order received' : recoveryOnly ? 'Find my earlier order' : uncertain ? 'Retry this same order' : quote ? 'Place order and continue to payment' : 'Check postage and total'}</span>
+      {(!ready || progress.busy) && <Spinner />}<span>{!ready ? 'Restoring checkout…' : progress.busy ? progress.label : placedNext ? 'Order received' : recoveryOnly ? 'Find my earlier order' : uncertain ? 'Retry this same order' : quote ? 'Place order and continue to payment' : 'Check delivery and total'}</span>
     </button>
     {ready && !placedNext && (uncertain || recoveryOnly) && Boolean(attemptedOrder.current?.quote.attempt || recoveryAttempt) && <>
       <button className="button outline" type="button" disabled={progress.busy} onClick={reviewAgain}>Review order again</button>

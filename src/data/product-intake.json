@@ -6,13 +6,13 @@
     {
       "id": "elam-fish",
       "handle": "fish-pickle",
-      "name": "Fish Pickle",
+      "name": "Choora Fish Pickle",
       "family": "Fish & meat",
       "productClass": "fish",
       "dietaryStatus": "nonveg",
       "accent": "#DCE9EB",
-      "brief": "Fish pickle from ELAM’s family collection.",
-      "description": "Fish pickle from ELAM’s family collection.",
+      "brief": "Choora Fish Pickle from ELAM’s family collection.",
+      "description": "Choora Fish Pickle from ELAM’s family collection.",
       "illustrationKey": "fish",
       "saleReady": false,
       "publicationState": "draft",
@@ -31,7 +31,8 @@
         "species": null,
         "grossShippingWeightGrams": null,
         "labelVersion": null
-      }
+      },
+      "category": "Pickles"
     },
     {
       "id": "elam-beef",
@@ -41,8 +42,8 @@
       "productClass": "beef",
       "dietaryStatus": "nonveg",
       "accent": "#ECD8CF",
-      "brief": "Beef pickle from ELAM’s family collection.",
-      "description": "Beef pickle from ELAM’s family collection.",
+      "brief": "Beef Pickle from ELAM’s family collection.",
+      "description": "Beef Pickle from ELAM’s family collection.",
       "illustrationKey": "beef",
       "saleReady": false,
       "publicationState": "draft",
@@ -61,7 +62,8 @@
         "species": null,
         "grossShippingWeightGrams": null,
         "labelVersion": null
-      }
+      },
+      "category": "Pickles"
     },
     {
       "id": "elam-mango",
@@ -71,8 +73,8 @@
       "productClass": "plant",
       "dietaryStatus": "unknown",
       "accent": "#F5DEA7",
-      "brief": "Mango pickle for a place at your table.",
-      "description": "Mango pickle for a place at your table.",
+      "brief": "Mango Pickle from ELAM’s family collection.",
+      "description": "Mango Pickle from ELAM’s family collection.",
       "illustrationKey": "mango",
       "saleReady": false,
       "publicationState": "draft",
@@ -91,7 +93,8 @@
         "species": null,
         "grossShippingWeightGrams": null,
         "labelVersion": null
-      }
+      },
+      "category": "Pickles"
     },
     {
       "id": "elam-pineapple",
@@ -101,8 +104,8 @@
       "productClass": "plant",
       "dietaryStatus": "unknown",
       "accent": "#F2E8AA",
-      "brief": "Pineapple, part of the ELAM pickle collection.",
-      "description": "Pineapple, part of the ELAM pickle collection.",
+      "brief": "Pineapple Pickle from ELAM’s family collection.",
+      "description": "Pineapple Pickle from ELAM’s family collection.",
       "illustrationKey": "pineapple",
       "saleReady": false,
       "publicationState": "draft",
@@ -121,7 +124,8 @@
         "species": null,
         "grossShippingWeightGrams": null,
         "labelVersion": null
-      }
+      },
+      "category": "Pickles"
     },
     {
       "id": "elam-garlic",
@@ -131,8 +135,8 @@
       "productClass": "plant",
       "dietaryStatus": "unknown",
       "accent": "#E8E2D8",
-      "brief": "Garlic pickle from our family’s range.",
-      "description": "Garlic pickle from our family’s range.",
+      "brief": "Garlic Pickle from ELAM’s family collection.",
+      "description": "Garlic Pickle from ELAM’s family collection.",
       "illustrationKey": "garlic",
       "saleReady": false,
       "publicationState": "draft",
@@ -151,7 +155,8 @@
         "species": null,
         "grossShippingWeightGrams": null,
         "labelVersion": null
-      }
+      },
+      "category": "Pickles"
     },
     {
       "id": "elam-dates",
@@ -161,8 +166,8 @@
       "productClass": "plant",
       "dietaryStatus": "unknown",
       "accent": "#E9DCE6",
-      "brief": "Dates, one of the eight ELAM pickle varieties.",
-      "description": "Dates, one of the eight ELAM pickle varieties.",
+      "brief": "Dates Pickle from ELAM’s family collection.",
+      "description": "Dates Pickle from ELAM’s family collection.",
       "illustrationKey": "dates",
       "saleReady": false,
       "publicationState": "draft",
@@ -181,7 +186,8 @@
         "species": null,
         "grossShippingWeightGrams": null,
         "labelVersion": null
-      }
+      },
+      "category": "Pickles"
     },
     {
       "id": "elam-lemon",
@@ -191,8 +197,8 @@
       "productClass": "plant",
       "dietaryStatus": "unknown",
       "accent": "#F3EDBE",
-      "brief": "Lemon pickle from the ELAM collection.",
-      "description": "Lemon pickle from the ELAM collection.",
+      "brief": "Lemon Pickle from ELAM’s family collection.",
+      "description": "Lemon Pickle from ELAM’s family collection.",
       "illustrationKey": "lemon",
       "saleReady": false,
       "publicationState": "draft",
@@ -211,7 +217,8 @@
         "species": null,
         "grossShippingWeightGrams": null,
         "labelVersion": null
-      }
+      },
+      "category": "Pickles"
     },
     {
       "id": "elam-bitter-gourd",
@@ -221,8 +228,8 @@
       "productClass": "plant",
       "dietaryStatus": "unknown",
       "accent": "#DEE5CD",
-      "brief": "Bitter gourd, part of our family’s pickle range.",
-      "description": "Bitter gourd, part of our family’s pickle range.",
+      "brief": "Bitter Gourd Pickle from ELAM’s family collection.",
+      "description": "Bitter Gourd Pickle from ELAM’s family collection.",
       "illustrationKey": "bitter-gourd",
       "saleReady": false,
       "publicationState": "draft",
@@ -241,8 +248,132 @@
         "species": null,
         "grossShippingWeightGrams": null,
         "labelVersion": null
-      }
+      },
+      "category": "Pickles"
+    },
+    {
+      "id": "elam-mixed-pickle",
+      "handle": "mixed-pickle",
+      "name": "Mixed Pickle",
+      "family": "Fruit & vegetable",
+      "productClass": "plant",
+      "dietaryStatus": "unknown",
+      "accent": "#DEE5CD",
+      "brief": "Mixed Pickle from ELAM’s family collection.",
+      "description": "Mixed Pickle from ELAM’s family collection.",
+      "illustrationKey": null,
+      "saleReady": false,
+      "publicationState": "draft",
+      "facts": {
+        "variantId": null,
+        "packSizeGrams": null,
+        "pricePaise": null,
+        "currency": "INR",
+        "ingredients": null,
+        "allergens": null,
+        "nutritionPer100g": null,
+        "storageMode": null,
+        "storageBeforeOpening": null,
+        "storageAfterOpening": null,
+        "shelfLifeDays": null,
+        "species": null,
+        "grossShippingWeightGrams": null,
+        "labelVersion": null
+      },
+      "category": "Pickles"
+    },
+    {
+      "id": "elam-lemon-dates-pickle",
+      "handle": "lemon-dates-pickle",
+      "name": "Lemon & Dates Pickle",
+      "family": "Fruit & vegetable",
+      "productClass": "plant",
+      "dietaryStatus": "unknown",
+      "accent": "#DEE5CD",
+      "brief": "Lemon & Dates Pickle from ELAM’s family collection.",
+      "description": "Lemon & Dates Pickle from ELAM’s family collection.",
+      "illustrationKey": null,
+      "saleReady": false,
+      "publicationState": "draft",
+      "facts": {
+        "variantId": null,
+        "packSizeGrams": null,
+        "pricePaise": null,
+        "currency": "INR",
+        "ingredients": null,
+        "allergens": null,
+        "nutritionPer100g": null,
+        "storageMode": null,
+        "storageBeforeOpening": null,
+        "storageAfterOpening": null,
+        "shelfLifeDays": null,
+        "species": null,
+        "grossShippingWeightGrams": null,
+        "labelVersion": null
+      },
+      "category": "Pickles"
+    },
+    {
+      "id": "elam-kanthari-nellikka-brine",
+      "handle": "kanthari-nellikka-brine",
+      "name": "Kanthari & Nellikka in Brine",
+      "family": "In Brine",
+      "productClass": "plant",
+      "dietaryStatus": "unknown",
+      "accent": "#DEE5CD",
+      "brief": "Kanthari & Nellikka in Brine from ELAM’s family collection.",
+      "description": "Kanthari & Nellikka in Brine from ELAM’s family collection.",
+      "illustrationKey": null,
+      "saleReady": false,
+      "publicationState": "draft",
+      "facts": {
+        "variantId": null,
+        "packSizeGrams": null,
+        "pricePaise": null,
+        "currency": "INR",
+        "ingredients": null,
+        "allergens": null,
+        "nutritionPer100g": null,
+        "storageMode": null,
+        "storageBeforeOpening": null,
+        "storageAfterOpening": null,
+        "shelfLifeDays": null,
+        "species": null,
+        "grossShippingWeightGrams": null,
+        "labelVersion": null
+      },
+      "category": "In Brine"
+    },
+    {
+      "id": "elam-mango-brine",
+      "handle": "mango-brine",
+      "name": "Mango in Brine",
+      "family": "In Brine",
+      "productClass": "plant",
+      "dietaryStatus": "unknown",
+      "accent": "#DEE5CD",
+      "brief": "Mango in Brine from ELAM’s family collection.",
+      "description": "Mango in Brine from ELAM’s family collection.",
+      "illustrationKey": null,
+      "saleReady": false,
+      "publicationState": "draft",
+      "facts": {
+        "variantId": null,
+        "packSizeGrams": null,
+        "pricePaise": null,
+        "currency": "INR",
+        "ingredients": null,
+        "allergens": null,
+        "nutritionPer100g": null,
+        "storageMode": null,
+        "storageBeforeOpening": null,
+        "storageAfterOpening": null,
+        "shelfLifeDays": null,
+        "species": null,
+        "grossShippingWeightGrams": null,
+        "labelVersion": null
+      },
+      "category": "In Brine"
     }
   ]
 }
-

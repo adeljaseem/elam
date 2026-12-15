@@ -16,7 +16,7 @@ export default async function Delivery() {
             to <em>your table.</em>
           </>
         }
-        body="Check whether your Kerala PIN is open for delivery. You’ll see postage and the final total before placing an order."
+        body="Check whether your Kerala PIN is open for delivery. You’ll see delivery and packing charges and the final total before placing an order."
       />
       <div className="info-grid">
         <div className="prose">
@@ -26,7 +26,7 @@ export default async function Delivery() {
           </p>
           {b.dispatch && <p>Dispatch location · {b.dispatch}</p>}
           <h3>Why do we ask for a PIN?</h3>
-          <p>Your six-digit PIN helps us check the delivery area and any postal exceptions. Checkout also checks the packed weight of your order before confirming postage.</p>
+          <p>Your six-digit PIN helps us check the delivery area and any postal exceptions. Checkout also checks the packed weight of your order before confirming the delivery and packing charge.</p>
           <p>
             After booking the parcel, we record its postal article number. Use the tracking details shared by
             our family to follow its journey. Cooking time for made-to-order jars comes before postal transit.

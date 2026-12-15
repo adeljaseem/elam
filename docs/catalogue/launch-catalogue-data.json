@@ -1,0 +1,383 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-15",
+  "import_key": "elam-launch-catalogue-20261215-v1",
+  "notice": "Reviewable listing and delivery configuration only. No manufacturing cost, supplier payout, stock, gross weight, shelf life or production time is asserted. New sizes remain inactive until measured and assigned capacity.",
+  "products": [
+    {
+      "handle": "mixed-pickle",
+      "name": "Mixed Pickle",
+      "category": "Pickles",
+      "kind": "plant",
+      "description": "Mango, carrot and lemon pickle from our family kitchen. Prepared after ordering. Available in 200 g, 500 g and 1 kg.",
+      "ingredients": "Mango, carrot, lemon, salt, vinegar, red chilli, mustard, fenugreek, gingelly oil (sesame oil), curry leaves.",
+      "allergens": "Contains mustard and sesame.",
+      "species": "",
+      "preparation": "to_order",
+      "ingredients_basis": "Transcribed from the supplied mixed-pickle label.",
+      "pricing_tentative": false,
+      "packs": [
+        {
+          "net_grams": 200,
+          "price_paise": 8900
+        },
+        {
+          "net_grams": 500,
+          "price_paise": 17900
+        },
+        {
+          "net_grams": 1000,
+          "price_paise": 32900
+        }
+      ]
+    },
+    {
+      "handle": "lemon-pickle",
+      "name": "Lemon Pickle",
+      "category": "Pickles",
+      "kind": "plant",
+      "description": "Lemon pickle with jaggery and our family’s spice mix. Prepared after ordering. Available in 200 g, 500 g and 1 kg.",
+      "ingredients": "Lemon, Red chilli powder, Kashmiri chilli powder, Fenugreek powder, Mustard powder, Turmeric, Ginger, Garlic, Vinegar, Green chilli, Gingelly oil (sesame oil), Jaggery (sharkara).",
+      "allergens": "Contains mustard and sesame.",
+      "species": "",
+      "preparation": "to_order",
+      "ingredients_basis": "Owner-supplied shared recipe with the named main ingredient; ingredient order by quantity is not verified.",
+      "pricing_tentative": false,
+      "packs": [
+        {
+          "net_grams": 200,
+          "price_paise": 10900
+        },
+        {
+          "net_grams": 500,
+          "price_paise": 21900
+        },
+        {
+          "net_grams": 1000,
+          "price_paise": 39900
+        }
+      ]
+    },
+    {
+      "handle": "mango-pickle",
+      "name": "Mango Pickle",
+      "category": "Pickles",
+      "kind": "plant",
+      "description": "Mango pickle with chilli, ginger, garlic and gingelly oil. Prepared after ordering. Available in 200 g, 500 g and 1 kg.",
+      "ingredients": "Mango, Red chilli powder, Kashmiri chilli powder, Fenugreek powder, Mustard powder, Turmeric, Ginger, Garlic, Vinegar, Green chilli, Gingelly oil (sesame oil).",
+      "allergens": "Contains mustard and sesame.",
+      "species": "",
+      "preparation": "to_order",
+      "ingredients_basis": "Owner-supplied shared recipe with the named main ingredient; ingredient order by quantity is not verified.",
+      "pricing_tentative": false,
+      "packs": [
+        {
+          "net_grams": 200,
+          "price_paise": 10900
+        },
+        {
+          "net_grams": 500,
+          "price_paise": 21900
+        },
+        {
+          "net_grams": 1000,
+          "price_paise": 39900
+        }
+      ]
+    },
+    {
+      "handle": "garlic-pickle",
+      "name": "Garlic Pickle",
+      "category": "Pickles",
+      "kind": "plant",
+      "description": "Garlic pickle with chilli, spices and gingelly oil. Prepared after ordering. Available in 200 g, 500 g and 1 kg.",
+      "ingredients": "Garlic, Red chilli powder, Kashmiri chilli powder, Fenugreek powder, Mustard powder, Turmeric, Ginger, Vinegar, Green chilli, Gingelly oil (sesame oil).",
+      "allergens": "Contains mustard and sesame.",
+      "species": "",
+      "preparation": "to_order",
+      "ingredients_basis": "Owner-supplied shared recipe with the named main ingredient; ingredient order by quantity is not verified.",
+      "pricing_tentative": false,
+      "packs": [
+        {
+          "net_grams": 200,
+          "price_paise": 12900
+        },
+        {
+          "net_grams": 500,
+          "price_paise": 27900
+        },
+        {
+          "net_grams": 1000,
+          "price_paise": 51900
+        }
+      ]
+    },
+    {
+      "handle": "lemon-dates-pickle",
+      "name": "Lemon & Dates Pickle",
+      "category": "Pickles",
+      "kind": "plant",
+      "description": "Lemon and dates brought together with jaggery and spices. Prepared after ordering. Available in 200 g, 500 g and 1 kg.",
+      "ingredients": "Lemon, dates, Red chilli powder, Kashmiri chilli powder, Fenugreek powder, Mustard powder, Turmeric, Ginger, Garlic, Vinegar, Green chilli, Gingelly oil (sesame oil), Jaggery (sharkara).",
+      "allergens": "Contains mustard and sesame.",
+      "species": "",
+      "preparation": "to_order",
+      "ingredients_basis": "Owner-supplied shared recipe with the named main ingredient; ingredient order by quantity is not verified.",
+      "pricing_tentative": false,
+      "packs": [
+        {
+          "net_grams": 200,
+          "price_paise": 11900
+        },
+        {
+          "net_grams": 500,
+          "price_paise": 24900
+        },
+        {
+          "net_grams": 1000,
+          "price_paise": 44900
+        }
+      ]
+    },
+    {
+      "handle": "pineapple-pickle",
+      "name": "Pineapple Pickle",
+      "category": "Pickles",
+      "kind": "plant",
+      "description": "Pineapple pickle with jaggery, chilli and our family’s spice mix. Prepared after ordering. Available in 200 g, 500 g and 1 kg.",
+      "ingredients": "Pineapple, Red chilli powder, Kashmiri chilli powder, Fenugreek powder, Mustard powder, Turmeric, Ginger, Garlic, Vinegar, Green chilli, Gingelly oil (sesame oil), Jaggery (sharkara).",
+      "allergens": "Contains mustard and sesame.",
+      "species": "",
+      "preparation": "to_order",
+      "ingredients_basis": "Owner-supplied shared recipe with the named main ingredient; ingredient order by quantity is not verified.",
+      "pricing_tentative": false,
+      "packs": [
+        {
+          "net_grams": 200,
+          "price_paise": 11900
+        },
+        {
+          "net_grams": 500,
+          "price_paise": 24900
+        },
+        {
+          "net_grams": 1000,
+          "price_paise": 44900
+        }
+      ]
+    },
+    {
+      "handle": "bitter-gourd-pickle",
+      "name": "Bitter Gourd Pickle",
+      "category": "Pickles",
+      "kind": "plant",
+      "description": "Pavakka pickle with chilli, spices and gingelly oil. Prepared after ordering. Available in 200 g, 500 g and 1 kg.",
+      "ingredients": "Bitter gourd (pavakka), Red chilli powder, Kashmiri chilli powder, Fenugreek powder, Mustard powder, Turmeric, Ginger, Garlic, Vinegar, Green chilli, Gingelly oil (sesame oil).",
+      "allergens": "Contains mustard and sesame.",
+      "species": "",
+      "preparation": "to_order",
+      "ingredients_basis": "Owner-supplied shared recipe with the named main ingredient; ingredient order by quantity is not verified.",
+      "pricing_tentative": false,
+      "packs": [
+        {
+          "net_grams": 200,
+          "price_paise": 11900
+        },
+        {
+          "net_grams": 500,
+          "price_paise": 24900
+        },
+        {
+          "net_grams": 1000,
+          "price_paise": 44900
+        }
+      ]
+    },
+    {
+      "handle": "kanthari-nellikka-brine",
+      "name": "Kanthari & Nellikka in Brine",
+      "category": "In Brine",
+      "kind": "plant",
+      "description": "Gooseberry and kanthari chillies together in brine. Prepared after ordering. Available in 200 g, 500 g and 1 kg.",
+      "ingredients": "",
+      "allergens": "",
+      "species": "",
+      "preparation": "to_order",
+      "ingredients_basis": "Product combination/name confirmed. Exact brine recipe is not supplied; do not copy the oil-pickle recipe into these items.",
+      "pricing_tentative": false,
+      "packs": [
+        {
+          "net_grams": 200,
+          "price_paise": 10900
+        },
+        {
+          "net_grams": 500,
+          "price_paise": 21900
+        },
+        {
+          "net_grams": 1000,
+          "price_paise": 39900
+        }
+      ]
+    },
+    {
+      "handle": "mango-brine",
+      "name": "Mango in Brine",
+      "category": "In Brine",
+      "kind": "plant",
+      "description": "Mango uppilittath from our family kitchen. Prepared after ordering. Available in 200 g, 500 g and 1 kg.",
+      "ingredients": "",
+      "allergens": "",
+      "species": "",
+      "preparation": "to_order",
+      "ingredients_basis": "Product combination/name confirmed. Exact brine recipe is not supplied; do not copy the oil-pickle recipe into these items.",
+      "pricing_tentative": false,
+      "packs": [
+        {
+          "net_grams": 200,
+          "price_paise": 10900
+        },
+        {
+          "net_grams": 500,
+          "price_paise": 21900
+        },
+        {
+          "net_grams": 1000,
+          "price_paise": 39900
+        }
+      ]
+    },
+    {
+      "handle": "beef-pickle",
+      "name": "Beef Pickle",
+      "category": "Pickles",
+      "kind": "beef",
+      "description": "Beef pickle with red and Kashmiri chilli, ginger, garlic and gingelly oil. Prepared after ordering. Available in 200 g, 500 g and 1 kg.",
+      "ingredients": "Cooked beef, Red chilli powder, Kashmiri chilli powder, Fenugreek powder, Mustard powder, Turmeric, Ginger, Garlic, Vinegar, Green chilli, Gingelly oil (sesame oil).",
+      "allergens": "Contains mustard and sesame.",
+      "species": "",
+      "preparation": "to_order",
+      "ingredients_basis": "Owner-supplied shared recipe with the named main ingredient; ingredient order by quantity is not verified.",
+      "pricing_tentative": false,
+      "packs": [
+        {
+          "net_grams": 200,
+          "price_paise": 27900
+        },
+        {
+          "net_grams": 500,
+          "price_paise": 64900
+        },
+        {
+          "net_grams": 1000,
+          "price_paise": 124900
+        }
+      ]
+    },
+    {
+      "handle": "fish-pickle",
+      "name": "Choora Fish Pickle",
+      "category": "Pickles",
+      "kind": "fish",
+      "description": "Choora fish pickle with red and Kashmiri chilli, ginger, garlic and gingelly oil. Prepared after ordering. Available in 200 g, 500 g and 1 kg.",
+      "ingredients": "Choora fish (ചൂര), Red chilli powder, Kashmiri chilli powder, Fenugreek powder, Mustard powder, Turmeric, Ginger, Garlic, Vinegar, Green chilli, Gingelly oil (sesame oil).",
+      "allergens": "Contains fish, mustard and sesame.",
+      "species": "Choora (ചൂര)",
+      "preparation": "to_order",
+      "ingredients_basis": "Owner-supplied shared recipe with the named main ingredient; ingredient order by quantity is not verified.",
+      "pricing_tentative": false,
+      "packs": [
+        {
+          "net_grams": 200,
+          "price_paise": 23900
+        },
+        {
+          "net_grams": 500,
+          "price_paise": 54900
+        },
+        {
+          "net_grams": 1000,
+          "price_paise": 104900
+        }
+      ]
+    },
+    {
+      "handle": "dates-pickle",
+      "name": "Dates Pickle",
+      "category": "Pickles",
+      "kind": "plant",
+      "description": "Dates pickle with jaggery and our family’s spice mix. Prepared after ordering. Available in 200 g, 500 g and 1 kg.",
+      "ingredients": "Dates, Red chilli powder, Kashmiri chilli powder, Fenugreek powder, Mustard powder, Turmeric, Ginger, Garlic, Vinegar, Green chilli, Gingelly oil (sesame oil), Jaggery (sharkara).",
+      "allergens": "Contains mustard and sesame.",
+      "species": "",
+      "preparation": "to_order",
+      "ingredients_basis": "Owner-supplied shared recipe with the named main ingredient; ingredient order by quantity is not verified.",
+      "pricing_tentative": true,
+      "packs": [
+        {
+          "net_grams": 200,
+          "price_paise": 13900
+        },
+        {
+          "net_grams": 500,
+          "price_paise": 30900
+        },
+        {
+          "net_grams": 1000,
+          "price_paise": 56900
+        }
+      ]
+    }
+  ],
+  "delivery": {
+    "service": "Speed Post Parcel Retail",
+    "scope": "Within Kerala",
+    "tariff_effective": "2026-08-01",
+    "source": "https://www.indiapost.gov.in/mail%26Parcel/mailproducts/domesticservices/speedpostparceldomestic",
+    "gst_percent": 18,
+    "bands": [
+      {
+        "max_weight_grams": 500,
+        "postal_base_rupees": 76,
+        "postal_including_gst_paise": 8968,
+        "customer_charge_paise": 10900
+      },
+      {
+        "max_weight_grams": 1000,
+        "postal_base_rupees": 101,
+        "postal_including_gst_paise": 11918,
+        "customer_charge_paise": 14900
+      },
+      {
+        "max_weight_grams": 1500,
+        "postal_base_rupees": 130,
+        "postal_including_gst_paise": 15340,
+        "customer_charge_paise": 18900
+      },
+      {
+        "max_weight_grams": 2000,
+        "postal_base_rupees": 178,
+        "postal_including_gst_paise": 21004,
+        "customer_charge_paise": 24900
+      },
+      {
+        "max_weight_grams": 3000,
+        "postal_base_rupees": 243,
+        "postal_including_gst_paise": 28674,
+        "customer_charge_paise": 33900
+      },
+      {
+        "max_weight_grams": 4000,
+        "postal_base_rupees": 298,
+        "postal_including_gst_paise": 35164,
+        "customer_charge_paise": 41900
+      },
+      {
+        "max_weight_grams": 5000,
+        "postal_base_rupees": 361,
+        "postal_including_gst_paise": 42598,
+        "customer_charge_paise": 49900
+      }
+    ]
+  }
+}

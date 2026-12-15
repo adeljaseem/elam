@@ -1,0 +1,37 @@
+handle,product_name,net_grams,price_rupees,pricing_status
+mixed-pickle,Mixed Pickle,200,89.00,Launch price
+mixed-pickle,Mixed Pickle,500,179.00,Launch price
+mixed-pickle,Mixed Pickle,1000,329.00,Launch price
+lemon-pickle,Lemon Pickle,200,109.00,Launch price
+lemon-pickle,Lemon Pickle,500,219.00,Launch price
+lemon-pickle,Lemon Pickle,1000,399.00,Launch price
+mango-pickle,Mango Pickle,200,109.00,Launch price
+mango-pickle,Mango Pickle,500,219.00,Launch price
+mango-pickle,Mango Pickle,1000,399.00,Launch price
+garlic-pickle,Garlic Pickle,200,129.00,Launch price
+garlic-pickle,Garlic Pickle,500,279.00,Launch price
+garlic-pickle,Garlic Pickle,1000,519.00,Launch price
+lemon-dates-pickle,Lemon & Dates Pickle,200,119.00,Launch price
+lemon-dates-pickle,Lemon & Dates Pickle,500,249.00,Launch price
+lemon-dates-pickle,Lemon & Dates Pickle,1000,449.00,Launch price
+pineapple-pickle,Pineapple Pickle,200,119.00,Launch price
+pineapple-pickle,Pineapple Pickle,500,249.00,Launch price
+pineapple-pickle,Pineapple Pickle,1000,449.00,Launch price
+bitter-gourd-pickle,Bitter Gourd Pickle,200,119.00,Launch price
+bitter-gourd-pickle,Bitter Gourd Pickle,500,249.00,Launch price
+bitter-gourd-pickle,Bitter Gourd Pickle,1000,449.00,Launch price
+kanthari-nellikka-brine,Kanthari & Nellikka in Brine,200,109.00,Launch price
+kanthari-nellikka-brine,Kanthari & Nellikka in Brine,500,219.00,Launch price
+kanthari-nellikka-brine,Kanthari & Nellikka in Brine,1000,399.00,Launch price
+mango-brine,Mango in Brine,200,109.00,Launch price
+mango-brine,Mango in Brine,500,219.00,Launch price
+mango-brine,Mango in Brine,1000,399.00,Launch price
+beef-pickle,Beef Pickle,200,279.00,Launch price
+beef-pickle,Beef Pickle,500,649.00,Launch price
+beef-pickle,Beef Pickle,1000,1249.00,Launch price
+fish-pickle,Choora Fish Pickle,200,239.00,Launch price
+fish-pickle,Choora Fish Pickle,500,549.00,Launch price
+fish-pickle,Choora Fish Pickle,1000,1049.00,Launch price
+dates-pickle,Dates Pickle,200,139.00,Tentative
+dates-pickle,Dates Pickle,500,309.00,Tentative
+dates-pickle,Dates Pickle,1000,569.00,Tentative

@@ -32,7 +32,7 @@ export default async function Pay({params}:{params:Promise<{ticket:string}>}) {
       <Link className="button" href={'/track/'+ticket}>See order updates</Link>
     </section> : <section className="panel stack">
       <h2>{canPay?'Pay':'Order total'} {rupees(String(o.total_paise/100))}</h2>
-      <p>Jars: {rupees(String(o.subtotal_paise/100))} · India Post: {rupees(String(o.postage_paise/100))}</p>
+      <p>Products: {rupees(String(o.subtotal_paise/100))} · Delivery &amp; packing: {rupees(String(o.postage_paise/100))}</p>
       {!canPay&&<p className="feedback">The payment window ended or this order was cancelled. If money left your account, check the status below or contact ELAM. Do not send another payment.</p>}
       {o.payment_provider==='razorpay' ? <RazorpayCheckout ticket={ticket} total={o.total_paise} testMode={o.gateway_mode==='test'} canPay={canPay} hasProviderOrder={Boolean(o.gateway_order_id)}/>
        : <>

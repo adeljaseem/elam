@@ -173,7 +173,7 @@ export async function runBrowserQa({ origin, fixture, outputDir }) {
         await route.continue();
       });
       await page.goto('/checkout'); await fillCheckout(page);
-      await page.getByRole('button', { name: 'Check postage and total', exact: true }).click();
+      await page.getByRole('button', { name: 'Check delivery and total', exact: true }).click();
       await expect(page.locator('[name="pin"]')).toBeDisabled();
       await expect(page.getByRole('button', { name: 'Checking postage and total…', exact: true })).toBeDisabled();
       await expect(page.getByRole('button', { name: 'Place order and continue to payment', exact: true })).toBeEnabled();
@@ -229,7 +229,7 @@ export async function runBrowserQa({ origin, fixture, outputDir }) {
         } else await route.continue();
       });
       await page.goto('/checkout'); await fillCheckout(page);
-      await page.getByRole('button', { name: 'Check postage and total', exact: true }).click();
+      await page.getByRole('button', { name: 'Check delivery and total', exact: true }).click();
       await page.getByRole('button', { name: 'Place order and continue to payment', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Retry this same order', exact: true })).toBeEnabled();
       await expect(page.locator('[name="address1"]')).toBeDisabled();
@@ -271,7 +271,7 @@ export async function runBrowserQa({ origin, fixture, outputDir }) {
       });
       await page.route('**/api/payments/razorpay/verify', async route => { verifyCalls++; await wait(800); await route.continue(); });
       await page.goto('/checkout'); await fillCheckout(page);
-      await page.getByRole('button', { name: 'Check postage and total', exact: true }).click();
+      await page.getByRole('button', { name: 'Check delivery and total', exact: true }).click();
       await page.getByRole('button', { name: 'Place order and continue to payment', exact: true }).click();
       await page.waitForURL('**/pay/**');
       const ticket = new URL(page.url()).pathname.split('/').at(-1);

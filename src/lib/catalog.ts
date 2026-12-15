@@ -51,7 +51,7 @@ export const familyRange: Product[] = intake.products.map((p) => ({
   id: p.id,
   handle: p.handle,
   name: p.name,
-  category: 'Pickles',
+  category: p.category,
   kind: p.productClass,
   description: '',
   preparation: 'unknown',
@@ -71,8 +71,10 @@ export const familyRange: Product[] = intake.products.map((p) => ({
   species: '',
   community: true,
 }));
-const order = ['mango', 'fish', 'lemon', 'garlic', 'pineapple', 'beef', 'dates', 'bitter-gourd'];
-familyRange.sort((a, b) => order.indexOf(a.art!) - order.indexOf(b.art!));
+const order = ['mango-pickle', 'fish-pickle', 'lemon-pickle', 'garlic-pickle', 'pineapple-pickle', 'beef-pickle',
+  'mixed-pickle', 'lemon-dates-pickle', 'dates-pickle', 'bitter-gourd-pickle', 'kanthari-nellikka-brine', 'mango-brine'];
+const rank = (handle: string) => { const index = order.indexOf(handle); return index < 0 ? order.length : index; };
+familyRange.sort((a, b) => rank(a.handle) - rank(b.handle));
 
 export function rupees(value: string) {
   const amount = Number(value);
@@ -90,7 +92,7 @@ export function preparationValue(value?: string): Product['preparation'] {
 }
 export function preparationLabel(value: Product['preparation']) {
   return value === 'to_order'
-    ? 'Cooked to order'
+    ? 'Prepared to order'
     : value === 'ready'
       ? 'Ready-made batch'
       : 'Preparation to confirm';
@@ -101,7 +103,7 @@ export function stockLabel(p: Product, shopOpen: boolean) {
     ? 'Online soon'
     : available(p)
       ? p.preparation === 'to_order'
-        ? 'Cooked to order'
+        ? 'Prepared to order'
         : 'In stock'
       : 'Sold out';
 }

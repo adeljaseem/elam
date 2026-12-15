@@ -18,7 +18,7 @@ function loading(tag: string | undefined) {
 test('shop HTML starts the first desktop row immediately and keeps later product images lazy', () => {
   const html = renderToStaticMarkup(createElement(Collection, { products: familyRange, openKinds: [] }));
   const tags = images(html);
-  assert.equal(tags.length, familyRange.length);
+  assert.equal(tags.length, familyRange.filter(p => p.art).length);
   assert.deepEqual(tags.map(loading), ['eager', 'eager', 'eager', 'eager', 'lazy', 'lazy', 'lazy', 'lazy']);
   for (const tag of tags) {
     assert.match(tag, /width="320"/);

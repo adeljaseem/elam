@@ -70,7 +70,7 @@ try{
   const qty=page.locator('input[name="quantity"]');await qty.fill('3');await page.getByRole('button',{name:'Update',exact:true}).tap();await expect(page.locator('.cart-summary')).toContainText('₹240');
   await qty.fill('1');await page.getByRole('button',{name:'Update',exact:true}).tap();await expect(page.locator('.cart-summary')).toContainText('₹80');await page.getByRole('link',{name:'Continue to delivery'}).tap();await page.waitForURL('**/checkout');
   for(const [name,value] of Object.entries({name:'UI Fixture Customer',phone:'9876500401',email:'ui@example.invalid',address1:'Fixture House, Test Lane',city:'Kodur',pin:'676504'}))await page.locator('[name="'+name+'"]').fill(value);
-  await page.getByRole('button',{name:'Check postage and total',exact:true}).tap();await page.getByRole('button',{name:'Place order and continue to payment',exact:true}).tap();await page.waitForURL('**/pay/**');
+  await page.getByRole('button',{name:'Check delivery and total',exact:true}).tap();await page.getByRole('button',{name:'Place order and continue to payment',exact:true}).tap();await page.waitForURL('**/pay/**');
   ticket=new URL(page.url()).pathname.split('/').at(-1);orderId=(await fixture.db.query('select id from public.elam_upi_orders where ticket=$1',[ticket])).rows[0].id;
   await expect(page.getByRole('link',{name:'Pay with a UPI app'})).toBeVisible();await expect(page.getByText(/This order uses manual UPI verification/)).toBeVisible();assert.equal(await page.getByRole('button',{name:'Pay securely with Razorpay'}).count(),0);
   await page.getByRole('button',{name:'Check payment status',exact:true}).tap();await expect(page.locator('.feedback')).toContainText('bank credit');
