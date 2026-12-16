@@ -13,7 +13,7 @@ const paymentPath = /^\/pay\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-
 const money = (paise: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(paise / 100);
 const uncertainMessage = 'We could not confirm whether your order was placed. Keep this page open and check with ELAM before trying again. A retry from this form uses the same order reference and details. Do not pay twice.';
 
-export function CheckoutForm({ open, provider, previousAttempt = '', previousNext = '' }: { open: boolean; provider: 'razorpay' | 'manual_upi'; previousAttempt?: string; previousNext?: string }) {
+export function CheckoutForm({ open, provider, previousAttempt = '', previousNext = '', emailUpdates = false, whatsappUpdates = false }: { open: boolean; provider: 'razorpay' | 'manual_upi'; previousAttempt?: string; previousNext?: string; emailUpdates?: boolean; whatsappUpdates?: boolean }) {
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
   const attemptedOrder = useRef<PendingCheckout | null>(null);
@@ -37,7 +37,10 @@ export function CheckoutForm({ open, provider, previousAttempt = '', previousNex
       setUncertain(true);
       for (const [name, value] of Object.entries(saved.pending.details)) {
         const input = form.current?.elements.namedItem(name);
-        if (input instanceof HTMLInputElement) input.value = value;
+        if (input instanceof HTMLInputElement && typeof value === 'string') {
+          if (input.type === 'checkbox') input.checked = value === 'on';
+          else input.value = value;
+        }
       }
       setError('Your earlier order may still be processing. Retry this same order to find or finish it; the saved delivery details and order reference will be reused. Do not pay twice.');
       if (previousAttempt === saved.attempt && paymentPath.test(previousNext)) {
@@ -219,6 +222,9 @@ export function CheckoutForm({ open, provider, previousAttempt = '', previousNex
       <label className="field">Full name<input name="name" autoComplete="name" minLength={2} maxLength={100} required/></label>
       <label className="field">Phone number<input name="phone" autoComplete="tel-national" inputMode="numeric" pattern="[6-9][0-9]{9}" maxLength={10} required/></label>
       <label className="field">Email (optional)<input name="email" type="email" autoComplete="email" maxLength={254}/></label>
+      <p className="help">{emailUpdates ? 'Add your email for payment confirmation, preparation and dispatch updates. You can order without an account.' : 'Keep the private order link shown after checkout to see payment, preparation and dispatch updates. You can order without an account.'}</p>
+      {whatsappUpdates && <label className="check-label"><input name="whatsapp_updates" type="checkbox"/>Send me WhatsApp updates about this order at the phone number above. I can stop these updates from my private order page.</label>}
+      {(emailUpdates || whatsappUpdates) && <p className="help"><Link href="/policies/privacy" className="text-link">How we use your contact details</Link></p>}
       <label className="field">Address line 1<input name="address1" autoComplete="address-line1" minLength={5} maxLength={200} required/></label>
       <label className="field">Address line 2 (optional)<input name="address2" autoComplete="address-line2" maxLength={200}/></label>
       <label className="field">Town or city<input name="city" autoComplete="address-level2" minLength={2} maxLength={80} required/></label>

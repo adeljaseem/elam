@@ -10,6 +10,7 @@ import { timeInKerala, orderStatusLabel } from '@/lib/order-stages';
 import { RazorpayCheckout } from '@/components/razorpay-checkout';
 import { PaymentStatus } from '@/components/payment-status';
 import { releaseExpiredReservations } from '@/lib/reservations';
+import { OrderNotificationStatus } from '@/components/order-notification-status';
 export const dynamic='force-dynamic';
 export const metadata={title:'Your payment',robots:{index:false,follow:false,archive:false},referrer:'no-referrer' as const};
 export default async function Pay({params}:{params:Promise<{ticket:string}>}) {
@@ -49,5 +50,6 @@ export default async function Pay({params}:{params:Promise<{ticket:string}>}) {
       <Link className="text-link" href="/contact">Contact ELAM</Link>
     </section>}
     <p className="help">Keep this private page: {siteOrigin()?siteOrigin()+'/pay/'+ticket:reference}</p>
+    <OrderNotificationStatus ticket={ticket} email={o.email} whatsappOptIn={o.whatsapp_opt_in} notificationVersion={o.notification_version}/>
   </article>;
 }

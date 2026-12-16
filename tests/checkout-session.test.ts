@@ -58,6 +58,20 @@ test('client quote validation refuses missing proof, noninteger totals and incon
   assert.equal(validCheckoutQuote({ ...pending().quote, total: NaN }), false);
 });
 
+test('optional WhatsApp choice survives a checkout retry without opting in an older saved record', () => {
+  const form = new FormData();
+  for (const [key, value] of Object.entries(pending().details)) if (typeof value === 'string') form.set(key, value);
+  assert.equal(checkoutDetails(form).whatsapp_updates, '');
+  form.set('whatsapp_updates', 'on');
+  const saved = { ...pending(), details: checkoutDetails(form) };
+  const restored = readPendingCheckout(JSON.stringify(saved), now);
+  assert.equal(restored.kind, 'retry');
+  if (restored.kind === 'retry') assert.equal(pendingCheckoutForm(restored.pending).get('whatsapp_updates'), 'on');
+  assert.equal(readPendingCheckout(JSON.stringify(pending()), now).kind, 'retry');
+  const malicious = { ...pending(), details: { ...pending().details, whatsapp_updates: true } };
+  assert.equal(readPendingCheckout(JSON.stringify(malicious), now).kind, 'invalid');
+});
+
 test('confirming one checkout cannot erase a different unresolved attempt in the tab', () => {
   const values = new Map<string, string>();
   const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => values.set(key, value), removeItem: (key: string) => values.delete(key) };

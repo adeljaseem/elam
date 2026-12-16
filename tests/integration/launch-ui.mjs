@@ -89,7 +89,7 @@ try{
   const ctx=await context(),page=await login(ctx);await page.goto('/admin?tab=business');await page.getByText('Optional shop details — add these later',{exact:true}).click();
   const input=page.locator('[name="footerCredit"]');await input.fill('Fixture saved credit');let release;const gate=new Promise(r=>release=r);let started;const sent=new Promise(r=>started=r);
   await page.route('**/api/manage/business',async route=>{started();await gate;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({ok:false,message:'Fixture temporary save failure'})})});
-  await page.getByRole('button',{name:'Save optional shop details'}).click();await sent;await expect(page.getByRole('button',{name:'Saving…',exact:true})).toHaveCount(2);
+  await page.getByRole('button',{name:'Save optional shop details'}).click();await sent;await expect(page.getByRole('button',{name:'Saving…',exact:true})).toHaveCount(3);
   const disabled=await input.isDisabled();measurements.push({label:'ordinary-form-busy-lock',disabled});if(!observe)assert.equal(disabled,true,'Submitting a form must freeze its captured field values');
   release();await expect(page.getByText('Fixture temporary save failure',{exact:true})).toBeVisible();await expect(input).toBeEnabled();await expect(input).toHaveValue('Fixture saved credit');await ctx.close();
  });

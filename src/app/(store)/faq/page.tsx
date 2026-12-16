@@ -16,7 +16,7 @@ export default function Faq() {
         items={[
           [
             'Who is behind ELAM?',
-            'We’re a family in Kodur, Malappuram. Our mother makes the pickles that started our pantry, and our family has been selling them at local markets.',
+            'We’re a family in Kodur, Malappuram. Our aunt makes pickles under Jannath Food Products and supplies local shops in Malappuram and Kottakkal. We started ELAM so more people could discover her food and order online. She takes care of the food; we handle the website, online orders and customer support.',
           ],
           [
             'How do I check delivery?',

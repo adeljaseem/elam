@@ -5,6 +5,8 @@ export const emptyBusiness = {
   dispatch: '',
   supportEmail: '',
   supportPhone: '',
+  supportWhatsApp: '',
+  supportHours: '',
   grievance: '',
   foodLicence: '',
   delivery: '',

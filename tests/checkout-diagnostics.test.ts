@@ -6,7 +6,7 @@ test('missing checkout columns, functions and stale API schema have actionable u
   for (const code of ['42703', '42P01', '42883', 'PGRST202', 'PGRST203', 'PGRST204', 'PGRST205']) {
     const issue = checkoutDatabaseDiagnostic({ code, message: 'Missing function public.elam_checkout_place(p_pin, p_details)' });
     assert.equal(issue.code, 'ELAM-CHECKOUT-SCHEMA');
-    assert.match(issue.action, /upgrade-to-2\.5\.2\.sql/);
+    assert.match(issue.action, /015_order_notifications\.sql/);
     assert.equal(checkoutIssueMessage(issue.code), issue.message);
   }
 });

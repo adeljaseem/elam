@@ -5,6 +5,7 @@ import { adminSession, eventDb } from '@/lib/supabase';
 import { requireOrigin, limitedForm, reply, failure, field, integer, FormError } from '@/lib/http';
 import { productHandle } from '@/lib/product-handle';
 import { parsePackWeight } from '@/lib/pack-weight';
+import { scheduleNotificationDispatch } from '@/lib/notifications/server';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const money=(v:string)=>{if(!/^\d{1,7}(?:\.\d{1,2})?$/.test(v))throw new FormError('Enter a valid INR price.');return Number(v.split('.')[0])*100+Number((v.split('.')[1]||'').padEnd(2,'0'));};
 const parcelGrams=(value:string)=>{
@@ -175,6 +176,7 @@ export async function POST(req:Request,{params}:{params:Promise<{action:string}>
    if(!paymentOrder||paymentOrder.payment_provider==='razorpay')throw new FormError('Use Check Razorpay status for gateway orders. Manual bank confirmation is for manual UPI only.',409);
    const {data:outcome,error}=await db.rpc('elam_upi_confirm',{p_id:id,p_utr:utr,p_actor:staff.user.id,p_op:op});
    if(error)throw new FormError(error.message.includes('stock')?'The credit is late and the jars are no longer available. Keep this order for manual resolution/refund.':'Could not confirm. Check the amount, payee and unique bank reference; refresh the order.',409);
+   scheduleNotificationDispatch(req,id);
    if(outcome==='review')return reply(req,{next:back,message:'Bank credit recorded for review. This order was cancelled or its stock is unavailable. Resolve it with the customer or record a completed refund.'});
   }else if(action==='stage'){
    const id=field(f,'id',36),op=field(f,'operation',36),stage=field(f,'stage',30),article=field(f,'article',35),note=field(f,'note',360),revision=integer(f,'revision',0,2147483647);
@@ -184,10 +186,12 @@ export async function POST(req:Request,{params}:{params:Promise<{action:string}>
    if(stage==='shipped'&&f.get('booked')!=='on')throw new FormError('Confirm the India Post receipt.');
    const {error}=await db.rpc('elam_upi_set_stage',{p_id:id,p_expected:revision,p_stage:stage,p_note:note,p_article:article||null,p_actor:staff.user.id,p_op:op});
    if(error)throw new FormError('Could not update this paid order. Refresh and review its current stage.',409);
+   scheduleNotificationDispatch(req,id);
   }else if(action==='cancel'){
    const id=field(f,'id',36),op=field(f,'operation',36);if(!uuid.test(id)||!uuid.test(op))throw new FormError('Invalid order.');back='/admin/orders/'+id;
    const {error}=await db.rpc('elam_upi_cancel',{p_id:id,p_actor:staff.user.id,p_op:op});
    if(error)throw new FormError('Only unpaid pending orders can be cancelled here.',409);
+   scheduleNotificationDispatch(req,id);
   }else if(action==='refund'){
    const id=field(f,'id',36),op=field(f,'operation',36),reference=field(f,'reference',100);
    if(!uuid.test(id)||!uuid.test(op)||f.get('refund_checked')!=='on')throw new FormError('Complete the bank refund first, then record its reference.');
@@ -196,6 +200,7 @@ export async function POST(req:Request,{params}:{params:Promise<{action:string}>
    if(!paymentOrder||paymentOrder.payment_provider==='razorpay')throw new FormError('Issue Razorpay refunds in its dashboard, then check the provider status here.',409);
    const {error}=await db.rpc('elam_upi_refund',{p_id:id,p_reference:reference,p_actor:staff.user.id,p_op:op});
    if(error)throw new FormError('Refund could not be recorded. Refresh this unshipped order and verify the bank reference.',409);
+   scheduleNotificationDispatch(req,id);
   }
   revalidatePath('/');revalidatePath('/shop');revalidatePath('/cart');revalidatePath('/checkout');revalidatePath('/pickles/[handle]','page');revalidatePath('/admin');revalidatePath(back);
   return reply(req,{next:back,message});

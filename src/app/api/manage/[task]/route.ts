@@ -3,6 +3,7 @@ import { adminSession } from '@/lib/supabase';
 import { readBusiness, emptyBusiness } from '@/lib/business-model';
 import { requireOrigin, limitedForm, reply, failure, field, FormError } from '@/lib/http';
 import { orderingStatusFor } from '@/lib/sales';
+import { supportPhoneDigits, validSupportEmail } from '@/lib/support';
 export async function POST(req:Request,{params}:{params:Promise<{task:string}>}){
  try {
   requireOrigin(req);
@@ -10,8 +11,20 @@ export async function POST(req:Request,{params}:{params:Promise<{task:string}>})
   const {task}=await params; if(task!=='business') throw new FormError('Unknown action.',404);
   const f=await limitedForm(req,50000);
   const vals:Record<string,string|boolean>={};
-  for(const k of Object.keys(emptyBusiness)) vals[k]=k==='open'?f.get('open')==='on':field(f,k,4000);
+  const contactLimits:Record<string,number>={supportPhone:40,supportWhatsApp:40,supportEmail:254,supportHours:240};
+  for(const k of Object.keys(emptyBusiness)) vals[k]=k==='open'?f.get('open')==='on':field(f,k,contactLimits[k]??4000);
   const b=readBusiness(vals);
+  if(b.supportEmail&&!validSupportEmail(b.supportEmail)) throw new FormError('Use a valid customer care email address.');
+  if(b.supportPhone){
+   const phone=supportPhoneDigits(b.supportPhone);
+   if(!phone) throw new FormError('Use a valid customer care phone number, with a country code or a ten-digit Indian number.');
+   b.supportPhone='+'+phone;
+  }
+  if(b.supportWhatsApp){
+   const whatsapp=supportPhoneDigits(b.supportWhatsApp);
+   if(!whatsapp) throw new FormError('Use a valid WhatsApp number, with a country code or a ten-digit Indian number.');
+   b.supportWhatsApp=whatsapp;
+  }
   if(b.instagram&&!/^https:\/\/(?:www\.)?instagram\.com\/[A-Za-z0-9_.]+\/?$/.test(b.instagram)) throw new FormError('Use a valid Instagram URL.');
   const op=field(f,'operation',36);
   if(!/^[0-9a-f-]{36}$/.test(op)) throw new FormError('Refresh the form.');

@@ -5,6 +5,7 @@ import { paymentBody, paymentFailure, paymentJson } from '@/lib/payment-http';
 import { paymentOrder, publicPaymentStatus, razorpayConfiguration, reconcileGatewayOrder } from '@/lib/razorpay/server';
 import { releaseExpiredReservations } from '@/lib/reservations';
 import { assertGatewayMode } from '@/lib/razorpay/mode';
+import { scheduleNotificationDispatch } from '@/lib/notifications/server';
 
 export async function POST(req: Request) {
   try {
@@ -20,6 +21,7 @@ export async function POST(req: Request) {
       if (error) throw new FormError('Payment status could not be checked. Please try again.', 503);
       if (claimed) order = await reconcileGatewayOrder(order, config);
     }
+    scheduleNotificationDispatch(req, order.id);
     return paymentJson(publicPaymentStatus(order));
   } catch (error) { return paymentFailure(error); }
 }

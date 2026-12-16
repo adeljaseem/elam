@@ -24,7 +24,7 @@ export function checkoutDatabaseDiagnostic(error: unknown) {
   let action = 'Check the database and server connection. Keep the original checkout attempt; never create a replacement payment to clear this error.';
   if (['42703', '42P01', '42883', 'PGRST202', 'PGRST203', 'PGRST204', 'PGRST205'].includes(databaseCode)) {
     code = 'ELAM-CHECKOUT-SCHEMA';
-    action = 'Run supabase/upgrade-to-2.5.2.sql in the Supabase SQL editor for this project, then retry the same order. It applies only missing ELAM 009-013 updates and refreshes the API schema.';
+    action = 'For an ELAM 2.6.6 database, apply supabase/migrations/015_order_notifications.sql before deploying 2.6.7, then retry the same order. Older databases also need their missing numbered migrations in order. Do not rerun catalogue seed files.';
   } else if (['42501', '28P01', '28000', 'PGRST301', 'PGRST302', 'PGRST303'].includes(databaseCode) || raw.status === 401 || raw.status === 403) {
     code = 'ELAM-CHECKOUT-ACCESS';
     action = 'Check that SUPABASE_URL and SUPABASE_SECRET_KEY belong to the same project and that the latter is the server secret/service-role key. Restart after correcting settings. Never print key values.';

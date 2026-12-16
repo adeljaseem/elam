@@ -4,6 +4,7 @@ import { field, limitedForm, requireOrigin, reply, failure, FormError } from '@/
 import { uuidPattern } from '@/lib/checkout-proof';
 import { gatewayReceipt } from '@/lib/razorpay/protocol';
 import { paymentOrder, razorpayConfiguration, reconcileGatewayOrder } from '@/lib/razorpay/server';
+import { scheduleNotificationDispatch } from '@/lib/notifications/server';
 
 export async function POST(req: Request) {
   let back = '/admin/orders';
@@ -35,6 +36,7 @@ export async function POST(req: Request) {
       if (result.error) throw new FormError('Wait at least two minutes after the earlier setup attempt, then check this active order again.', 409);
       message = 'No matching Razorpay order was found. The customer can retry payment setup on the same payment page.';
     }
+    scheduleNotificationDispatch(req, id);
     revalidatePath(back); revalidatePath('/admin/orders'); revalidatePath('/shop');
     revalidatePath('/pay/' + order.ticket); revalidatePath('/track/' + order.ticket);
     return reply(req, { next: back, message });

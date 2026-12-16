@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import * as businessModel from '../src/lib/business-model';
+import * as support from '../src/lib/support';
 import { checkOrdering } from '../src/lib/ordering-checks';
 import * as formError from '../src/lib/form-error';
 
@@ -94,6 +95,7 @@ function fixture(options: FixtureOptions = {}) {
     'next/cache': { revalidatePath: (...args: unknown[]) => { calls.revalidations.push(args); } },
     '@/lib/supabase': { adminSession: async () => options.authenticated === false ? null : { db } },
     '@/lib/business-model': businessModel,
+    '@/lib/support': support,
     '@/lib/http': http,
     '@/lib/sales': {
       orderingStatusFor: async (info: businessModel.Business) => {
@@ -185,6 +187,10 @@ test('business save retains origin, administrator, operation and submitted-value
     { options: {}, request: () => request({ operation: 'invalid' }), status: 400 },
     { options: {}, request: () => request({ instagram: 'not-an-instagram-url' }), status: 400 },
     { options: {}, request: () => request({ address: 'x'.repeat(4001) }), status: 400 },
+    { options: {}, request: () => request({ supportWhatsApp: 'https://wa.me/916238933779' }), status: 400 },
+    { options: {}, request: () => request({ supportPhone: '6238933779;ext=1' }), status: 400 },
+    { options: {}, request: () => request({ supportEmail: 'hello@example.test?bcc=other@example.test' }), status: 400 },
+    { options: {}, request: () => request({ supportHours: 'x'.repeat(241) }), status: 400 },
   ];
   for (const entry of cases) {
     const app = fixture(entry.options);
@@ -195,4 +201,20 @@ test('business save retains origin, administrator, operation and submitted-value
     assert.equal(app.calls.reads, 0);
     assert.deepEqual(app.calls.revalidations, []);
   }
+});
+
+test('business save normalizes public support numbers and keeps optional contact settings', async () => {
+  const app = fixture();
+  const response = await app.POST(request({
+    supportPhone: '62389 33779',
+    supportWhatsApp: '+91 (62389) 33779',
+    supportEmail: 'help@example.test',
+    supportHours: 'Mon–Sat, 10 am–6 pm IST',
+  }), context);
+  assert.equal(response.status, 200);
+  const details = app.calls.saves[0].args.document;
+  assert.equal(details.supportPhone, '+916238933779');
+  assert.equal(details.supportWhatsApp, '916238933779');
+  assert.equal(details.supportEmail, 'help@example.test');
+  assert.equal(details.supportHours, 'Mon–Sat, 10 am–6 pm IST');
 });

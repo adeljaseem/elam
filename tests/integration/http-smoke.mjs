@@ -136,7 +136,7 @@ let failure = null;
 try {
   await until(async () => { if (child.exitCode !== null) throw Error('Next stopped before ready; see next.log'); try { return (await fetch(origin + '/version')).ok; } catch { return false; } }, 40_000);
   console.log('Isolated application ready at ' + origin);
-  await check('Actual store, product, delivery and checkout routes render against all thirteen migrations', async () => {
+  await check('Actual store, product, delivery and checkout routes render against all numbered migrations', async () => {
     for (const path of ['/', '/shop', '/pickles/fixture-pickle', '/delivery', '/checkout']) {
       const result = await customer().request(path); assert.equal(result.status, 200, path + ': ' + result.status);
       assert.ok(typeof result.data === 'string' && !result.data.includes('Internal Server Error'));

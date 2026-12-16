@@ -37,6 +37,7 @@ export function AdminTop({
       <nav className="admin-nav" aria-label="Management">
         {[
           ['orders', 'Orders'],
+          ['notifications', 'Order notifications'],
           ['products', 'Products'],
           ['community', 'Gallery & reviews'],
           ['business', 'Shop information'],
@@ -47,7 +48,7 @@ export function AdminTop({
             href={
               key === 'products'
                 ? '/admin'
-                : ['orders', 'community'].includes(key)
+                : ['orders', 'community', 'notifications'].includes(key)
                   ? '/admin/' + key
                   : '/admin?tab=' + key
             }

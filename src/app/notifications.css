@@ -1,0 +1,7 @@
+.notification-list { list-style: none; padding: 0; margin: 1.5rem 0 0; }
+.notification-list > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1.5rem 0; border-top: 1px solid var(--line, #e5ddbf); overflow-wrap: anywhere; }
+.notification-list p { margin: 0; }
+.notification-list form { max-width: 44rem; }
+.notification-checks { padding-left: 1.4rem; }
+.notification-checks li { margin: .65rem 0; }
+.notification-list code { white-space: normal; word-break: break-word; }

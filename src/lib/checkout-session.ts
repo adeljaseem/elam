@@ -5,7 +5,7 @@ export const checkoutDetailsLifetimeMs = 24 * 60 * 60 * 1000;
 const recoveryLifetimeMs = 7 * 24 * 60 * 60 * 1000;
 export type CheckoutQuote = { subtotal: number; postage: number; total: number; attempt: string };
 export const checkoutFieldLimits = { name: 100, phone: 10, email: 254, address1: 200, address2: 200, city: 80, state: 30, pin: 6 } as const;
-export type CheckoutDetails = Record<keyof typeof checkoutFieldLimits, string>;
+export type CheckoutDetails = Record<keyof typeof checkoutFieldLimits, string> & { whatsapp_updates?: '' | 'on' };
 export type PendingCheckout = { version: 1; createdAt: number; quote: CheckoutQuote; details: CheckoutDetails };
 export type PendingCheckoutState =
   | { kind: 'retry'; pending: PendingCheckout; attempt: string }
@@ -22,12 +22,13 @@ export function validCheckoutQuote(value: unknown): value is CheckoutQuote {
 }
 
 export function checkoutDetails(form: FormData): CheckoutDetails {
-  return Object.fromEntries(Object.keys(checkoutFieldLimits).map(key => [key, String(form.get(key) || '')])) as CheckoutDetails;
+  return { ...Object.fromEntries(Object.keys(checkoutFieldLimits).map(key => [key, String(form.get(key) || '')])),
+    whatsapp_updates: form.get('whatsapp_updates') === 'on' ? 'on' : '' } as CheckoutDetails;
 }
 
 export function pendingCheckoutForm(pending: PendingCheckout): FormData {
   const form = new FormData();
-  for (const [key, value] of Object.entries(pending.details)) form.set(key, value);
+  for (const [key, value] of Object.entries(pending.details)) if (typeof value === 'string') form.set(key, value);
   form.set('attempt', pending.quote.attempt);
   form.set('expected_total', String(pending.quote.total));
   return form;
@@ -46,7 +47,8 @@ export function readPendingCheckout(raw: string | null, now = Date.now()): Pendi
     if (now - saved.createdAt > recoveryLifetimeMs) return { kind: 'recover', attempt: '', createdAt: saved.createdAt };
     if (saved.recoveryOnly || now - saved.createdAt > checkoutDetailsLifetimeMs) return { kind: 'recover', attempt, createdAt: saved.createdAt };
     if (!validCheckoutQuote(saved.quote) || !saved.details || typeof saved.details !== 'object' ||
-      !Object.entries(checkoutFieldLimits).every(([key, limit]) => typeof saved.details[key as keyof CheckoutDetails] === 'string' && saved.details[key as keyof CheckoutDetails].length <= limit) ||
+      !Object.entries(checkoutFieldLimits).every(([key, limit]) => typeof saved.details[key as keyof typeof checkoutFieldLimits] === 'string' && saved.details[key as keyof typeof checkoutFieldLimits].length <= limit) ||
+      (saved.details.whatsapp_updates !== undefined && !['', 'on'].includes(saved.details.whatsapp_updates)) ||
       saved.details.state !== 'Kerala' || !/^[1-9][0-9]{5}$/.test(saved.details.pin)) return { kind: 'invalid' };
     return { kind: 'retry', pending: saved, attempt };
   } catch { return { kind: 'invalid' }; }

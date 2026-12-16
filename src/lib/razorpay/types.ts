@@ -7,4 +7,5 @@ export type PaymentOrder = {
   gateway_order_id: string | null; gateway_payment_id: string | null; gateway_refunded_paise: number;
   gateway_refund_pending: boolean; gateway_create_state: string; gateway_last_checked_at: string | null;
   customer_name: string; phone: string; email: string; checkout_proof_hash: string | null;
+  notification_version?: number; whatsapp_opt_in?: boolean;
 };

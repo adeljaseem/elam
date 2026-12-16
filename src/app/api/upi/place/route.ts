@@ -7,6 +7,8 @@ import { recoverCheckoutAttempt, verifiedCheckoutAttempt, rememberCheckoutAttemp
 import { paymentProvider, razorpayMode } from '@/lib/payment-config';
 import { paymentJson, paymentFailure } from '@/lib/payment-http';
 import { checkoutStorageError } from '@/lib/checkout-storage-error';
+import { notificationCapabilities, validNotificationEmail } from '@/lib/notifications/config';
+import { scheduleNotificationDispatch } from '@/lib/notifications/server';
 
 export async function POST(req: Request) {
   try {
@@ -17,14 +19,16 @@ export async function POST(req: Request) {
     // Recover before checking the bag/open switch: the first request may already
     // have committed and cleared the bag before its response was lost.
     const existing = await recoverCheckoutAttempt(token);
-    if (existing) return paymentJson({ next: existing });
+    if (existing) { scheduleNotificationDispatch(req); return paymentJson({ next: existing }); }
     if (!canStartCheckout(proof)) throw new FormError('This reviewed total has expired. Review your order again to check the current total.', 409, 'ELAM-CHECKOUT-EXPIRED');
     if (!(await orderingOpen())) throw new FormError('Ordering is closed. Your order has not been placed.', 409);
     if (field(f, 'pin', 6) !== proof.pin) throw new FormError('The delivery PIN changed. Review the total again.', 409);
     const details = { name: field(f, 'name', 100), phone: field(f, 'phone', 10), email: field(f, 'email', 254),
-      address1: field(f, 'address1', 200), address2: field(f, 'address2', 200), city: field(f, 'city', 80), state: 'Kerala' };
+      address1: field(f, 'address1', 200), address2: field(f, 'address2', 200), city: field(f, 'city', 80), state: 'Kerala',
+      whatsapp_opt_in: notificationCapabilities().customerWhatsApp && f.get('whatsapp_updates') === 'on' };
+    if (details.email && !validNotificationEmail(details.email)) throw new FormError('Enter a valid email address, or leave the email field blank.');
     const provider = paymentProvider();
-    const { data, error, status } = await eventDb().rpc('elam_checkout_place', {
+    const { data, error, status } = await eventDb().rpc('elam_checkout_place_with_notifications', {
       p_lines: proof.lines, p_details: details, p_pin: proof.pin, p_expected_total: proof.total,
       p_op: proof.operation, p_proof_hash: checkoutProofHash(token), p_provider: provider,
       p_mode: provider === 'razorpay' ? razorpayMode() : null,
@@ -47,6 +51,7 @@ export async function POST(req: Request) {
     if (!data?.ticket) throw checkoutStorageError(null, 'result');
     await rememberCheckoutAttempt(token);
     await saveEntries([]);
+    scheduleNotificationDispatch(req, data.order_id);
     return paymentJson({ next: '/pay/' + data.ticket });
   } catch (error) { return paymentFailure(error); }
 }

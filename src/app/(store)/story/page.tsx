@@ -10,9 +10,9 @@ export default function Story() {
           Our family · Kodur, Malappuram
         </p>
         <h1>
-          It started
+          How did
           <br />
-          <em>at home.</em>
+          <em>ELAM begin?</em>
         </h1>
       </header>
       <div className="story-body">
@@ -20,23 +20,28 @@ export default function Story() {
           <PodBuddy />
         </figure>
         <div className="prose">
-          <h2>A family kitchen. A growing table.</h2>
+          <h2>From our aunt’s kitchen.</h2>
           <p>
-            ELAM began with our mother’s homemade pickles in Kodur, in Kerala’s Malappuram district.
-            Long before there was a website, our family took her jars to local markets.
+            Before ELAM, our aunt was already making pickles in Kodur under the name Jannath Food Products.
+            She supplied shops in Malappuram’s Down Hill and Up Hill, as well as Kottakkal.
           </p>
           <p>
-            As demand grew, wholesale enquiries followed. We wanted to make room for the
-            people who couldn’t make it to a market stall. That idea became this pantry.
+            Shopkeepers kept calling for more. Repeat orders grew, and so did wholesale orders.
+            Her food was finding its way into more homes, one local shop at a time.
           </p>
           <p>
-            Pickles are where we started. ELAM leaves room for more good things from our kitchen as we grow.
-            For now, explore the varieties in the pantry and get to know the family behind them.
+            In our family, we’d often wondered why the people who cooked such good food for us
+            hadn’t opened a restaurant. Watching our aunt’s business grow brought that thought back:
+            why shouldn’t people in other places get to taste it too?
           </p>
           <p>
-            Each available product explains its preparation and sizes. Some come from a ready batch;
-            others are prepared after ordering. Delivery and ordering availability are shown before you
-            place an order.
+            That’s how ELAM began — an online home for our aunt’s pickles. She takes care of the food;
+            we take care of the website, online orders and customer support. Jannath Food Products is
+            the family business behind ELAM and the pickles we share.
+          </p>
+          <p>
+            We’re starting with the food that brought us here. The hope is simple: help more people
+            discover a taste we’ve always loved at home.
           </p>
           <div className="story-actions">
             <Link href="/shop" className="button paprika">

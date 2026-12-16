@@ -27,12 +27,15 @@ const relations = {
   elam_packs: { elam_products: ['product_id', 'id', false] },
   elam_product_photos: { elam_products: ['product_id', 'id', false] },
   elam_upi_orders: { elam_upi_lines: ['id', 'order_id', true] },
+  elam_notification_deliveries: { elam_notification_events: ['event_id', 'id', false] },
 };
 function projection(table, selection = '*', alias = 't', depth = 0) {
   const parts = split(selection), plain = parts.filter(x => !x.includes('('));
   let sql = plain.includes('*') ? 'to_jsonb(' + alias + ')' : plain.length ? 'jsonb_build_object(' + plain.flatMap(x => ["'" + q(x).slice(1, -1) + "'", alias + '.' + q(x)]).join(',') + ')' : "'{}'::jsonb";
   for (const part of parts.filter(x => x.includes('('))) {
-    const match = /^([a-z_]+)\((.*)\)$/.exec(part);
+    // The notification relationship is a required foreign key, so its !inner
+    // projection has the same parent membership as this mapped scalar join.
+    const match = /^([a-z_]+)(?:!inner)?\((.*)\)$/.exec(part);
     if (!match) throw Error('Unsupported fixture relation');
     const [_, related, fields] = match, relation = relations[table]?.[related];
     if (!relation || depth > 2) throw Error('Unsupported fixture relation');
@@ -43,11 +46,17 @@ function projection(table, selection = '*', alias = 't', depth = 0) {
   }
   return sql;
 }
-function conditions(url, params, alias = 't') {
+function conditions(url, params, table, alias = 't') {
   const clauses = [];
   for (const [key, value] of url.searchParams) {
     if (['select', 'order', 'limit', 'offset'].includes(key)) continue;
-    const col = alias + '.' + q(key);
+    let col;
+    if (key.includes('.')) {
+      const [related, column, extra] = key.split('.'), relation = relations[table]?.[related];
+      if (extra || !column || !relation || relation[2]) throw Error('Unsupported fixture relation filter');
+      col = '(select f.' + q(column) + ' from public.' + q(related) + ' f where f.'
+        + q(relation[1]) + '=' + alias + '.' + q(relation[0]) + ')';
+    } else col = alias + '.' + q(key);
     if (value === 'is.null') { clauses.push(col + ' is null'); continue; }
     if (value === 'not.is.null') { clauses.push(col + ' is not null'); continue; }
     if (value.startsWith('in.(') && value.endsWith(')')) {
@@ -135,7 +144,7 @@ export async function startFixture() {
       if (!url.pathname.startsWith('/rest/v1/')) return respond(res, 404, { message: 'Unsupported fixture path' });
       const raw = ['POST', 'PATCH', 'DELETE'].includes(req.method) ? await body(req) : Buffer.alloc(0);
       const input = raw.length ? JSON.parse(raw.toString()) : {};
-      const delayKey = url.pathname === '/rest/v1/rpc/elam_checkout_place' ? 'delayNextCheckoutPlaceMs' : url.pathname === '/rest/v1/rpc/elam_upi_quote' ? 'delayNextQuoteMs' : null;
+      const delayKey = ['/rest/v1/rpc/elam_checkout_place', '/rest/v1/rpc/elam_checkout_place_with_notifications'].includes(url.pathname) ? 'delayNextCheckoutPlaceMs' : url.pathname === '/rest/v1/rpc/elam_upi_quote' ? 'delayNextQuoteMs' : null;
       if (delayKey && controls[delayKey]) { const wait = controls[delayKey]; controls[delayKey] = 0; await new Promise(resolve => setTimeout(resolve, wait)); }
       const data = await db.transaction(async tx => {
         await tx.exec('set local role ' + role);
@@ -150,7 +159,7 @@ export async function startFixture() {
         }
         const table = url.pathname.slice('/rest/v1/'.length);
         if (!/^elam_[A-Za-z0-9_]+$/.test(table)) throw Error('Unsupported fixture table');
-        const params = [], where = conditions(url, params), select = projection(table, url.searchParams.get('select') || '*');
+        const params = [], where = conditions(url, params, table), select = projection(table, url.searchParams.get('select') || '*');
         if (req.method === 'GET' || req.method === 'HEAD') {
           let suffix = '';
           const order = url.searchParams.get('order');

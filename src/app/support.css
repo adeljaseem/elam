@@ -1,0 +1,30 @@
+.contact-page .support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1rem;
+  margin-block: 1.2rem 0.8rem;
+}
+.contact-page .support-actions:empty {
+  display: none;
+}
+.contact-page .support-actions a {
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.contact-page .support-actions .text-link {
+  display: inline-flex;
+  align-items: center;
+}
+.contact-page .support-hours {
+  white-space: pre-line;
+}
+.contact-page #wholesale {
+  scroll-margin-top: 7rem;
+}
+@media (max-width: 480px) {
+  .contact-page .support-actions .button {
+    width: 100%;
+    text-align: center;
+  }
+}

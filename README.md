@@ -1,8 +1,10 @@
-# ELAM Website 2.6.6
+# ELAM Website 2.6.7
 
-**Payment setup error on the deployed site?** See [the 2.6.5 payment connection guide](docs/payment-connection-2.6.5.md). This patch adds an administrator-only connection check, actionable payment error codes and clear handling of an older Test order after a Live deployment. It does not change your credentials or confirm payments without verification.
+**Upgrading the existing 2.6.6 site?** Start with [the 2.6.7 patch instructions](docs/upgrade-2.6.7.md), then [set up support and order notifications](docs/ORDER-NOTIFICATIONS.md). This update adds owner alerts, optional customer email/WhatsApp updates, public support contacts and the corrected story of our aunt's Jannath Food Products business. Apply only migration 015 for this upgrade; the older catalogue imports below are for their original setup and should not be rerun.
 
-ELAM is the family food storefront from Jannath Food Products. This release adds the starting catalogue and optional weight-based delivery, retaining the free Netlify deployment path, scheduled payment recovery and earlier production fixes. The scrolling jar and cardamom companion are retained.
+**Payment setup error on the deployed site?** See [the 2.6.5 payment connection guide](docs/payment-connection-2.6.5.md). That repair provides an administrator-only connection check, actionable payment error codes and clear handling of an older Test order after a Live deployment. It does not change your credentials or confirm payments without verification.
+
+ELAM is the family food storefront from Jannath Food Products. The current release adds reliable order messaging and support to the existing catalogue, delivery and payment features. It retains the scrolling jar and cardamom companion.
 
 **Deploying now? Start with [the complete production guide](docs/go-live-2.6.4.md)** for Netlify Free, Supabase Free, usage limits, Razorpay Test/Live setup and final checks. The frontend and backend deploy together. Use Node 24; the tested runtime is 24.22.3.
 

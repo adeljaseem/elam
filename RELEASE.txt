@@ -1,9 +1,12 @@
-ELAM Website 2.6.6 — Starting catalogue and weight-based delivery
-Source baseline: ELAM Website 2.6.5.
-Prepared: 15 December 2026.
-Twelve varieties, thirty-six 200 g/500 g/1 kg sizes, prepared after ordering.
-New sizes are drafts with zero capacity and no invented shipping weight.
-Apply migration 014, then the catalogue and suggested delivery SQL separately.
-New optional weight bands do not change existing flat delivery until activated in admin.
-No dependency, stylesheet, environment-variable or Razorpay credential change.
-Read docs/catalogue/launch-guide.md for prices, maker payouts, packaging and setup.
+ELAM Website 2.6.7 — Order notifications, public support and our aunt's story
+Source baseline: ELAM Website 2.6.6.
+Prepared: 16 December 2026.
+Adds Telegram owner alerts, optional email and official WhatsApp order updates.
+Durable event snapshots, consent, deduplication, bounded retries and review of uncertain sends.
+Adds /admin/notifications and private-order WhatsApp opt-out.
+Corrects the story to Jannath Food Products, our aunt, Malappuram and Kottakkal.
+One-time public support contact seed: +91 62389 33779; existing contacts are preserved.
+Apply only new migration 015 to an existing 2.6.6 database. Do not rerun catalogue seeds.
+No dependency update; existing product photos, catalogue, pricing and payment settings are retained.
+External messaging accounts, sender verification and server environment variables still need activation.
+Read docs/ORDER-NOTIFICATIONS.md and docs/upgrade-2.6.7.md.

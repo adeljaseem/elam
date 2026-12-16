@@ -5,6 +5,7 @@ import { paymentFailure, paymentJson } from '@/lib/payment-http';
 import { razorpayConfiguration } from '@/lib/razorpay/server';
 import { drainPaymentInbox } from '@/lib/razorpay/inbox';
 import { validSignature, digest, providerPaymentPattern } from '@/lib/razorpay/protocol';
+import { dispatchOrderNotifications, isNotificationRequest } from '@/lib/notifications/server';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -33,7 +34,10 @@ export async function POST(req: Request) {
     }).abortSignal(acknowledgementDeadline);
     if (error) throw new FormError('The payment notification could not be saved. Please retry.', 503);
     after(async () => {
-      try { await drainPaymentInbox(1, key); }
+      try {
+        await drainPaymentInbox(1, key);
+        if (isNotificationRequest(req)) await dispatchOrderNotifications();
+      }
       catch { console.warn('Payment notification processing deferred; the maintenance job will retry.'); }
     });
     return paymentJson({ received: true });

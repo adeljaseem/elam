@@ -1,3 +1,18 @@
+# ELAM Website 2.6.7 · Release notes
+
+Prepared 16 December 2026. Order notifications, public support and the corrected family story.
+
+- Migration 015 saves new-order event snapshots in the same transaction as the order change. Private deliveries use deduplication, leases, retry backoff, current-consent checks and suppression of obsolete updates. Existing orders and Razorpay test orders do not generate new live messages.
+- Telegram owner alerts, optional Resend customer/owner email, and optional official WhatsApp template messages run after the response with a five-minute Netlify fallback. An API acknowledgement is shown as provider acceptance, never as confirmed delivery or reading.
+- Customer checkout stays guest-based. Email remains optional; WhatsApp updates use an unchecked choice, saved atomically with the new order and never restored by replaying a checkout. The private order page provides opt-out.
+- `/admin/notifications` shows configuration checks, pending jobs and failures, with deliberate retries for uncertain sends. No passwords or API tokens are exposed in the UI or logs.
+- Public contact details support independent WhatsApp, telephone, email and hours. Migration 015 seeds the user-approved telephone/WhatsApp number only where blank and only once.
+- Home, story and FAQ now describe our aunt's Jannath Food Products business, shops in Malappuram and Kottakkal, repeat/wholesale orders and the reason for bringing the food online.
+
+Apply [the 2.6.7 upgrade](docs/upgrade-2.6.7.md), then follow [notification setup](docs/ORDER-NOTIFICATIONS.md). No new dependency, catalogue import, price update or payment-key change is required. Messaging providers remain inactive until configured; validation uses isolated fixtures, not live messages.
+
+---
+
 # ELAM Website 2.6.6 · Release notes
 
 Prepared 15 December 2026. Starting catalogue, made-to-order sizes and weight-based Kerala delivery.

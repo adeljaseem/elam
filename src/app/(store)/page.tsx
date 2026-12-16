@@ -272,13 +272,13 @@ export default async function Home() {
               <em>A growing table.</em>
             </h2>
             <p>
-              Our mother’s pickles found their way from our kitchen to the local
-              markets around Kodur. Then came more requests, familiar faces and
-              wholesale enquiries.
+              Our aunt was already making pickles as Jannath Food Products,
+              supplying shops in Malappuram and Kottakkal. Shopkeepers kept
+              calling for more, and wholesale orders grew.
             </p>
             <p>
-              ELAM is the next chapter: a place for the food we make and the
-              stories we share.
+              We wondered: why shouldn’t people in other places get to taste
+              her food too? That thought became ELAM.
             </p>
             <Link className="button sun pop" href="/story">
               Get to know ELAM
