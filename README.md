@@ -102,3 +102,6 @@ Staff update kitchen/shipping stages, enter the real postal article number and p
 | [Payment patch verification](docs/payment-connection-2.6.5.md#verification) | Completed checks and external-service limits for 2.6.5. |
 
 Keep `.env.local` private and out of shared archives. Use a Node-capable HTTPS host for production and do not share-cache private checkout/payment/admin responses. This release does not activate a provider account, configure your host or deploy automatically. Provider and hosting charges depend on your accounts.
+
+### Paper & Forest visual upgrade
+See [design and photography replacement guide](docs/design/paper-and-forest-redesign.md) for the current embossed wordmark, original paper texture, responsive layout and replacement image paths.

@@ -1,0 +1,75 @@
+/* ELAM's paper and ink tokens. Shared across the customer and admin experiences. */
+:root {
+  --paper: #f7f5e9;
+  --paper2: #e8e4d2;
+  --surface: #f7f5e9;
+  --cream: #f7f5e9;
+  --ink: #1b4d2e;
+  --ink-black: #2f2f2f;
+  --teal: #1b4d2e;
+  --teal-deep: #123923;
+  --green: #6b8f5b;
+  --leaf: #6b8f5b;
+  --mango: #d9c9a7;
+  --mango-soft: #e9e1cd;
+  --sun: #d9c9a7;
+  --red: #99512f;
+  --chilli: #b36b3c;
+  --chilli-text: #8e4627;
+  --muted: #4f5e4c;
+  --line: #1b4d2e35;
+  --focus: #a35732;
+  --soft-plum: #dce3cf;
+  --plum-hover: #123923;
+  --leaf-ui: #4c7044;
+  --r-lg: 6px;
+  --r-md: 5px;
+  --r-sm: 3px;
+  --pop-shadow: 0 3px 12px #173f2810;
+  --soft-shadow: 0 12px 26px #173f2810;
+  --paper-texture: url('/brand/elam-paper.webp');
+  --paper-scale: 1000px auto;
+  --paper-panel: #f7f5e9b3;
+}
+body {
+  background: var(--paper) var(--paper-texture) repeat;
+  background-size: var(--paper-scale);
+  color: var(--ink-black);
+  font-family: var(--body), Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+::selection { background: var(--mango); color: var(--ink); }
+:is(a, button, summary, input, textarea, select):focus-visible { outline-color: var(--focus); }
+.admin-surface {
+  background: transparent;
+  color: var(--ink-black);
+  min-height: 100vh;
+  --display: var(--body);
+}
+.admin-mast {
+  background: var(--paper) var(--paper-texture) repeat;
+  background-size: var(--paper-scale);
+  border-bottom: 1px solid var(--line);
+}
+.admin-mast .brand-logo { width: 140px; height: auto; }
+.admin-nav a[aria-current='page'] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.admin-nav a, .admin-card, .auth-panel, .panel, .cart-line, .sum { border-color: var(--line); }
+.admin-card, .auth-panel { background: var(--paper-panel); border-width: 1px; box-shadow: none; }
+.admin-surface h1, .admin-surface h2, .admin-surface h3 {
+  color: var(--ink); font-family: var(--editorial), Georgia, serif;
+  font-weight: 400; letter-spacing: -.035em;
+}
+.admin-surface .button, .admin-surface button[type='submit'] { background: var(--ink); border: 1px solid var(--ink); color: var(--surface); border-radius: 4px; box-shadow: none; font-family: var(--body), sans-serif; }
+.admin-surface .button:hover, .admin-surface button[type='submit']:hover { background: var(--teal-deep); }
+.admin-surface .text-button { background: transparent !important; color: var(--ink) !important; }
+.admin-surface input, .admin-surface textarea, .admin-surface select { border-color: #1b4d2e60; border-width: 1px; background: var(--surface); }
+.route-loading__mascot { background: transparent; border-radius: 4px; }
+.route-loading__mascot .elam-logo { width: 3rem; height: auto; }
+.navigation-feedback__track { background: var(--mango-soft); }
+.navigation-feedback__track > span { background: var(--ink); }
+.navigation-feedback__notice p { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.loading-bone { background: #d9c9a780; }
+.javascript-notice { background: var(--paper) var(--paper-texture) repeat; background-size: var(--paper-scale); color: var(--ink); }
+.javascript-notice a { background: var(--ink); color: var(--surface); }
+.not-found .lost-pod { width: min(260px,70vw); height: auto; animation: none; }

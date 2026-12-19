@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
 import { PodShape, brand } from "./brand";
 
 const MOTION_EVENT = "elam:motion-change";
@@ -14,55 +13,17 @@ function syncMotionPreference() {
   window.dispatchEvent(new Event(MOTION_EVENT));
 }
 
-/** Reveals also cover streamed/filter results added after the first page effect.
-    Content remains visible without JavaScript or when motion is disabled. */
+/** Keep the device motion preference current for CSS and interactive scenes. */
 export function MotionObserver() {
-  const path = usePathname();
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     syncMotionPreference();
+    document.documentElement.classList.add("motion-ready");
     query.addEventListener("change", syncMotionPreference);
     return () => {
       query.removeEventListener("change", syncMotionPreference);
     };
   }, []);
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.add("motion-ready");
-    const observed = new WeakSet<Element>();
-    const timers = new Set<number>();
-    const io = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) {
-        entry.target.classList.add("is-in");
-        io?.unobserve(entry.target);
-      }
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 }) : null;
-    function scan() {
-      const items = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-in)"));
-      if (root.dataset.motion === "off" || !io) {
-        items.forEach(item => item.classList.add("is-in"));
-        return;
-      }
-      const arriving = items.filter(item => !observed.has(item));
-      if (!arriving.length) return;
-      arriving.forEach(item => { observed.add(item); io!.observe(item); });
-      const timeout = window.setTimeout(() => {
-        arriving.forEach(item => item.classList.add("is-in"));
-        timers.delete(timeout);
-      }, 4000);
-      timers.add(timeout);
-    }
-    scan();
-    const changes = new MutationObserver(scan);
-    changes.observe(document.body, { childList: true, subtree: true });
-    window.addEventListener(MOTION_EVENT, scan);
-    return () => {
-      changes.disconnect();
-      io?.disconnect();
-      timers.forEach(timer => window.clearTimeout(timer));
-      window.removeEventListener(MOTION_EVENT, scan);
-    };
-  }, [path]);
   return null;
 }
 

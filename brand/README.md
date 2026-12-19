@@ -1,3 +1,5 @@
+> Historical playful brand exports. The active site now uses the green embossed source artwork and shared paper tile; see [Paper & Forest](../docs/design/paper-and-forest-redesign.md).
+
 # ELAM brand kit · Direction 11 Playful
 
 The logo is **ഏലം** (ēlam, Malayalam for cardamom) in bouncy hand-drawn letters. The anusvara (the final round mark) is a smiling cardamom pod with a face, and three small chilli sparks sit beside it. **ELAM** in English sits underneath or alone where Malayalam is not suitable. The supporting line is **from Jannath Food Products**.

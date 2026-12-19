@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pod } from './brand';
+import { ElamLogo } from './brand';
 
 /** Decorative only. Callers provide a visible loading label and status region. */
 export function Spinner({ className = '' }: { className?: string }) {
@@ -51,7 +51,7 @@ export function RouteLoading({ kind = 'page', label = 'Loading the next page…'
   return (
     <section className={`route-loading route-loading--${kind} ${width}`.trim()}>
       <div className="route-loading__status">
-        <span className="route-loading__mascot" aria-hidden="true"><Pod /></span>
+        <span className="route-loading__mascot" aria-hidden="true"><ElamLogo decorative /></span>
         <p role="status" aria-live="polite" aria-atomic="true"><Spinner /><span>{label}</span></p>
       </div>
       <div className="route-loading__skeleton" aria-hidden="true">

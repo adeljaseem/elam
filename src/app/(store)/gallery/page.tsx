@@ -2,7 +2,7 @@ import { CommunityEmpty } from '@/components/community/editorial';
 import { Pager } from '@/components/community/pager';
 import { published } from '@/lib/community/data';
 import { pageNumber, type Photo } from '@/lib/community/content';
-import { PodBuddy } from '@/components/motion';
+import { ElamLogo } from '@/components/brand';
 import { LoadingImage } from '@/components/loading-image';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +23,7 @@ export default async function Gallery({ searchParams }: { searchParams: Promise<
           <p className="community-deck">Little moments from our family kitchen, local markets and the food we share.</p>
         </div>
         <figure className="community-brand" aria-hidden="true">
-          <PodBuddy />
+          <ElamLogo decorative />
         </figure>
       </header>
       {rows.length ? (

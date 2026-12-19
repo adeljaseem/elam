@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { PickleScene } from '@/lib/pickle-scene';
 import { pickleStoryChapter, pickleStoryProgress } from '@/lib/pickle-story-progress';
 import './pickle-jar-story.css';
+import { editorialPhotos } from '@/lib/editorial-photos';
 
 const chapters = [
   { title: 'A little chop.', text: 'Colour, crunch and a few familiar favourites.' },
@@ -14,8 +15,8 @@ const chapters = [
 /** HTML-first scroll story. Three.js is fetched near the section, never in the
  * server render. Native scrolling remains in charge on touch and keyboard. */
 export function PickleJarStory({
-  logoUrl = '/brand/elam-english-colour.svg',
-  posterUrl = '/editorial/pickle-jar-poster.webp',
+  logoUrl = '/brand/elam-heritage-logo.png',
+  posterUrl = editorialPhotos.pantry.src,
   pantryHref = '#pantry',
 }: { logoUrl?: string; posterUrl?: string; pantryHref?: string }) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -184,7 +185,7 @@ export function PickleJarStory({
             <div ref={stageRef} className="jar-story__stage">
               <div className="jar-story__halo" aria-hidden="true" />
               {/* The poster stays visible until WebGL has drawn successfully. */}
-              <img className="jar-story__poster" src={posterUrl} width={960} height={1100} loading="lazy" alt="An illustrated ELAM jar with cut mango, carrot, lemon and curry leaves." />
+              <img className="jar-story__poster" src={posterUrl} width={1536} height={1024} loading="lazy" alt="Traditional ceramic pickle jar surrounded by mango and spices." />
               <canvas ref={canvasRef} className="jar-story__canvas" aria-hidden="true" />
               <span className="jar-story__ingredient jar-story__ingredient--mango" aria-hidden="true">mango</span>
               <span className="jar-story__ingredient jar-story__ingredient--lemon" aria-hidden="true">a little zing</span>

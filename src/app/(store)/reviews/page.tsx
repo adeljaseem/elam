@@ -3,7 +3,7 @@ import { CommunityEmpty } from '@/components/community/editorial';
 import { Pager } from '@/components/community/pager';
 import { published } from '@/lib/community/data';
 import { pageNumber, type Review } from '@/lib/community/content';
-import { PodBuddy } from '@/components/motion';
+import { ElamLogo } from '@/components/brand';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -24,7 +24,7 @@ export default async function Reviews({ searchParams }: { searchParams: Promise<
           <p className="community-deck">Our customers’ own words about what they’ve tried, shared with their permission.</p>
         </div>
         <figure className="community-brand" aria-hidden="true">
-          <PodBuddy />
+          <ElamLogo decorative />
         </figure>
       </header>
       {rows.length ? (

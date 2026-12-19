@@ -68,6 +68,10 @@ export default async function Detail({ params }: Props) {
           <h1>{p.name}</h1>
           {p.description && <p className="lede">{p.description}</p>}
           <Purchase p={p} open={open} />
+          <div className="heritage-product-help">
+            <span>From our family kitchen in Kodur, Kerala.</span>
+            <Link href="/delivery">Delivery &amp; postal PIN information <span aria-hidden="true">↗</span></Link>
+          </div>
         </div>
       </div>
       <section className="details-info">

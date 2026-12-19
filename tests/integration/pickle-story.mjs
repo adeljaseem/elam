@@ -58,7 +58,7 @@ try{
  await until(async()=>{if(startupError||app.exitCode!==null)throw Error('Next app exited; see next.log');try{return(await fetch(origin+'/version')).ok}catch{return false}},40000);
  browser=await chromium.launch({headless:true,...(process.env.ELAM_TEST_BROWSER_EXECUTABLE?{executablePath:process.env.ELAM_TEST_BROWSER_EXECUTABLE}:{}),args:['--no-sandbox',...(process.env.ELAM_TEST_SOFTWARE_GL==='1'?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']:[])]});
  await check('Server renders a readable static story and local poster before hydration',async()=>{
-  const response=await fetch(origin+'/');assert.equal(response.status,200);const html=await response.text();assert.match(html,/id="jar-story"/);assert.match(html,/data-mode="still"/);assert.match(html,/pickle-jar-poster.webp/);assert.match(html,/Small pieces/);assert.match(html,/id="pantry"/);assert.doesNotMatch(html,/jar-story__bottomline|jar-story__note/);
+  const response=await fetch(origin+'/');assert.equal(response.status,200);const html=await response.text();assert.match(html,/id="jar-story"/);assert.match(html,/data-mode="still"/);assert.match(html,/heritage-pickle-1280.webp/);assert.match(html,/Small pieces/);assert.match(html,/id="pantry"/);assert.doesNotMatch(html,/jar-story__bottomline|jar-story__note/);
  });
  for(const [name,width,height,mobile] of [['desktop',1440,1000,false],['laptop',1366,768,false],['mobile',390,844,true],['small-phone',320,480,true],['landscape-phone',844,390,true]]){
   await check('Production homepage scrolling, controls and layout: '+name,async()=>{

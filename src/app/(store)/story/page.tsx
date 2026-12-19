@@ -1,5 +1,5 @@
 import Link from '@/components/pending-link';
-import { PodBuddy } from '@/components/motion';
+import { EditorialPhoto } from '@/components/editorial-photo';
 
 export const metadata = { title: 'Our story from Kodur', alternates: { canonical: '/story' } };
 export default function Story() {
@@ -16,8 +16,9 @@ export default function Story() {
         </h1>
       </header>
       <div className="story-body">
-        <figure className="story-stamp" aria-hidden="true">
-          <PodBuddy />
+        <figure className="heritage-story-page-image">
+          <EditorialPhoto photo="kitchen" sizes="(max-width: 840px) 94vw, 40vw" />
+          <figcaption>An ode to the kitchen where good things begin.<span>Editorial imagery</span></figcaption>
         </figure>
         <div className="prose">
           <h2>From our aunt’s kitchen.</h2>

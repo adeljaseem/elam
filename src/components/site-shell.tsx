@@ -3,8 +3,7 @@ import Link from "@/components/pending-link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Icon } from "./icons";
-import { ElamLogo, ElamWordmark, brand } from "./brand";
-import { PodBuddy } from "./motion";
+import { ElamLogo } from "./brand";
 
 const links = [
   ["/shop", "Shop"],
@@ -89,6 +88,20 @@ export function Header({ count }: { count: number }) {
       }
     >
       <div className="shell mast-inner">
+        <button
+          ref={trigger}
+          className="menu-toggle"
+          onClick={() => setOpen((v) => !v)}
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="mobile-nav"
+        >
+          <span className="burger" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+        </button>
         <Link className="brand-home" href="/" aria-label="ELAM home">
           <ElamLogo className="brand-logo" decorative />
         </Link>
@@ -115,20 +128,6 @@ export function Header({ count }: { count: number }) {
               {count}
             </span>
           </Link>
-          <button
-            ref={trigger}
-            className="menu-toggle"
-            onClick={() => setOpen((v) => !v)}
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-          >
-            <span className="burger" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-          </button>
         </div>
       </div>
       <nav
@@ -153,10 +152,7 @@ export function Header({ count }: { count: number }) {
             ),
           )}
         </div>
-        <div className="mobile-nav-foot" aria-hidden="true">
-          <PodBuddy className="mobile-nav-pod" />
-          <span>Made at home in Kodur, Kerala</span>
-        </div>
+        <div className="mobile-nav-foot"><span>Made at home in Kodur, Kerala</span></div>
       </nav>
     </header>
   );
@@ -171,35 +167,15 @@ export function Footer({
 }) {
   return (
     <footer className="footer">
-      <svg
-        className="footer-wave"
-        viewBox="0 0 1440 80"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M0 40C120 10 240 10 360 40S600 70 720 40 960 10 1080 40 1320 70 1440 40V80H0Z"
-          fill="currentColor"
-        />
-      </svg>
-      <div className="footer-peek" aria-hidden="true">
-        <PodBuddy tone="reversed" />
-      </div>
+
       <div className="shell">
         <div className="foot-top">
           <div className="footer-brand">
             <Link href="/" aria-label="ELAM home" className="footer-logo">
-              <ElamLogo tone="reversed" decorative />
-              <ElamWordmark
-                color={brand.cream}
-                className="footer-wordmark"
-                title="ELAM"
-              />
+              <ElamLogo decorative />
             </Link>
             <p className="footer-signoff">
-              Good things.
-              <br />
-              From our kitchen.
+              Good things from our kitchen.
             </p>
             <p>Made at home in Kodur, Malappuram, Kerala.</p>
           </div>

@@ -7,17 +7,16 @@ import {
   POD,
 } from "./brand-paths";
 
-/* ELAM Direction 11 · Playful. The logo is drawn as inline vector paths so it is always crisp,
-   needs no font, and can be animated (letters trace in, the pod pops, sparks flicker, eyes blink). */
+/* Shared brand colours and the current heritage logo asset. */
 
 export const brand = {
-  mango: "#FFC23D",
-  cream: "#FFF6E4",
-  teal: "#0F5257",
-  green: "#4E8A22",
-  leaf: "#B8DE7E",
-  chilli: "#E5533D",
-  ink: "#142527",
+  mango: "#D9C9A7",
+  cream: "#F7F5E9",
+  teal: "#1B4D2E",
+  green: "#6B8F5B",
+  leaf: "#D9C9A7",
+  chilli: "#B36B3C",
+  ink: "#2F2F2F",
 };
 
 type Tone = "colour" | "reversed" | "black" | "white";
@@ -113,14 +112,7 @@ export function PodShape({
   );
 }
 
-export function ElamLogo({
-  tone = "colour",
-  sparks = true,
-  animate = false,
-  className = "",
-  title = "ELAM",
-  decorative = false,
-}: {
+export function ElamLogo({ className = "", title = "ELAM", decorative = false }: {
   tone?: Tone;
   sparks?: boolean;
   animate?: boolean;
@@ -128,70 +120,8 @@ export function ElamLogo({
   title?: string;
   decorative?: boolean;
 }) {
-  const t = tones[tone];
-  return (
-    <svg
-      className={["elam-logo", animate ? "logo-animate" : "", className].join(
-        " ",
-      )}
-      viewBox={ML_VIEWBOX}
-      role={decorative ? undefined : "img"}
-      aria-label={decorative ? undefined : title}
-      aria-hidden={decorative ? true : undefined}
-      focusable="false"
-    >
-      <g className="logo-letters">
-        <g transform={ML_EE.t}>
-          <path
-            className="logo-letter l1"
-            pathLength={1}
-            d={ML_EE.d}
-            fill={t.letters}
-            stroke={t.letters}
-            strokeWidth="95"
-            strokeLinejoin="round"
-          />
-        </g>
-        <g transform={ML_LA.t}>
-          <path
-            className="logo-letter l2"
-            pathLength={1}
-            d={ML_LA.d}
-            fill={t.letters}
-            stroke={t.letters}
-            strokeWidth="95"
-            strokeLinejoin="round"
-          />
-        </g>
-      </g>
-      <g transform="translate(5000 -430) rotate(-32)">
-        <g className="logo-pod">
-          <g transform="scale(1.5)">
-            <PodShape
-              stroke={t.pod}
-              fill={t.inner}
-              eye={t.eye}
-              width={140}
-              eyeR={35}
-              smileW={23}
-            />
-          </g>
-        </g>
-      </g>
-      {sparks && t.spark && (
-        <g
-          className="logo-sparks"
-          stroke={t.spark}
-          strokeWidth="70"
-          strokeLinecap="round"
-        >
-          <path d="M5420 -1080l60 -110" />
-          <path d="M5570 -1040l120 -60" />
-          <path d="M5595 -870l125 10" />
-        </g>
-      )}
-    </svg>
-  );
+  return <img className={["elam-logo", className].join(" ")} src="/brand/elam-wordmark-400.webp" srcSet="/brand/elam-wordmark-400.webp 400w, /brand/elam-wordmark-800.webp 800w" sizes="(max-width: 840px) 180px, 300px"
+    width={1056} height={458} alt={decorative ? "" : title} aria-hidden={decorative || undefined} />;
 }
 
 export function ElamWordmark({
@@ -220,25 +150,7 @@ export function ElamWordmark({
   );
 }
 
-/** Static pod mascot, e.g. as a sticker or bullet. */
-export function Pod({
-  tone = "colour",
-  className = "",
-}: {
-  tone?: Tone;
-  className?: string;
-}) {
-  const t = tones[tone];
-  return (
-    <svg
-      className={"pod-mascot " + className}
-      viewBox="-460 -360 960 720"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <g transform="rotate(-30)">
-        <PodShape stroke={t.pod} fill={t.inner} eye={t.eye} />
-      </g>
-    </svg>
-  );
+/** Cardamom seed motif from the current logo, used only as a quiet ornament. */
+export function Pod({ className = "" }: { tone?: Tone; className?: string }) {
+  return <img className={"pod-mascot " + className} src="/brand/elam-pod-textured.png" width={32} height={32} alt="" aria-hidden="true" />;
 }

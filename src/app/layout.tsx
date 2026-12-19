@@ -11,6 +11,7 @@ import './home.css';
 import './playful.css';
 import './feedback.css';
 import './production.css';
+import './olive-theme.css';
 import { MotionObserver } from '@/components/motion';
 import { NavigationFeedbackProvider } from '@/components/navigation-feedback';
 const body = localFont({
@@ -25,6 +26,14 @@ const display = localFont({
   display: 'swap',
   variable: '--display',
 });
+const editorial = localFont({
+  src: [
+    { path: './fonts/Fraunces-Regular.ttf', weight: '400', style: 'normal' },
+    { path: './fonts/Fraunces-Italic.ttf', weight: '400', style: 'italic' },
+  ],
+  display: 'swap',
+  variable: '--editorial',
+});
 const origin = siteOrigin();
 export const metadata: Metadata = {
   ...(!indexingEnabled() ? { robots: { index: false, follow: false } } : {}),
@@ -36,10 +45,10 @@ export const metadata: Metadata = {
           siteName: 'ELAM',
           images: [
             {
-              url: '/brand/elam-social.png',
+              url: '/brand/elam-social-heritage.png',
               width: 1200,
               height: 630,
-              alt: 'ELAM logo in Malayalam with a smiling cardamom pod. Good things from our kitchen. Kodur, Malappuram, Kerala.',
+              alt: 'ELAM Malayalam logo with a cardamom motif. Kodur, Malappuram, Kerala.',
             },
           ],
         },
@@ -51,7 +60,7 @@ export const metadata: Metadata = {
   manifest: '/icons/site.webmanifest',
   icons: {
     icon: [
-      { url: '/icons/favicon.svg', type: 'image/svg+xml' },
+      { url: '/icons/favicon.ico' },
       { url: '/icons/icon-32.png', type: 'image/png', sizes: '32x32' },
       { url: '/icons/icon-192.png', type: 'image/png', sizes: '192x192' },
     ],
@@ -62,11 +71,11 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#ffc23d',
+  themeColor: '#1B4D2E',
 };
 export default function Root({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" data-scroll-behavior="smooth" suppressHydrationWarning className={[body.variable, display.variable].join(' ')}>
+    <html lang="en-IN" data-scroll-behavior="smooth" suppressHydrationWarning className={[body.variable, display.variable, editorial.variable].join(' ')}>
       <head>
         {/* Follow the device preference before decorative animations paint. */}
         <script dangerouslySetInnerHTML={{ __html: "try{document.documentElement.dataset.motionPreference='system';document.documentElement.dataset.motion=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'on'}catch{}" }} />

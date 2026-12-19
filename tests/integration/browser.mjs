@@ -68,7 +68,7 @@ export async function runBrowserQa({ origin, fixture, outputDir }) {
       const page = await ctx.newPage();
       await page.goto('/');
       await page.waitForFunction(() => document.documentElement.classList.contains('motion-ready'));
-      const animations = await page.locator('.tape-track').first().evaluate(el => getComputedStyle(el).animationDuration);
+      const animations = await page.locator('.page-enter').first().evaluate(el => getComputedStyle(el).animationDuration);
       assert.notEqual(animations, '0s');
       await page.getByRole('button', { name: 'Open menu', exact: true }).click();
       await expect(page.getByRole('dialog', { name: 'Navigation menu' })).toBeVisible();
@@ -113,14 +113,14 @@ export async function runBrowserQa({ origin, fixture, outputDir }) {
 
     await check('Image failure settles to a labelled fallback; successful image clears feedback', async () => {
       const ctx = await context(); const page = await ctx.newPage();
-      await page.route('**/editorial/kerala-table-*.webp', route => route.abort());
+      await page.route('**/editorial/heritage-pickle-*.webp', route => route.abort());
       await page.goto('/');
-      await expect(page.locator('.hero-photo-blob [data-image-state="error"]')).toBeVisible();
-      await expect(page.getByRole('img', { name: /^Photo unavailable: Editorial/ })).toBeVisible();
-      await page.unroute('**/editorial/kerala-table-*.webp');
+      await expect(page.locator('.heritage-hero-image [data-image-state="error"]')).toBeVisible();
+      await expect(page.getByRole('img', { name: /^Photo unavailable: Mango pickle/ })).toBeVisible();
+      await page.unroute('**/editorial/heritage-pickle-*.webp');
       await page.reload();
-      await expect(page.locator('.hero-photo-blob [data-image-state="loaded"]')).toBeVisible();
-      await expect(page.locator('.hero-photo-blob .image-feedback')).toHaveCount(0);
+      await expect(page.locator('.heritage-hero-image [data-image-state="loaded"]')).toBeVisible();
+      await expect(page.locator('.heritage-hero-image .image-feedback')).toHaveCount(0);
       await page.screenshot({ path: outputDir + '/desktop-home.png', fullPage: true });
       await ctx.close();
     });
@@ -175,7 +175,7 @@ export async function runBrowserQa({ origin, fixture, outputDir }) {
       await page.goto('/checkout'); await fillCheckout(page);
       await page.getByRole('button', { name: 'Check delivery and total', exact: true }).click();
       await expect(page.locator('[name="pin"]')).toBeDisabled();
-      await expect(page.getByRole('button', { name: 'Checking postage and total…', exact: true })).toBeDisabled();
+      await expect(page.getByRole('button', { name: 'Checking delivery and total…', exact: true })).toBeDisabled();
       await expect(page.getByRole('button', { name: 'Place order and continue to payment', exact: true })).toBeEnabled();
       await page.getByRole('button', { name: 'Place order and continue to payment', exact: true }).click();
       await placing;
@@ -289,7 +289,7 @@ export async function runBrowserQa({ origin, fixture, outputDir }) {
       await page.getByRole('button', { name: 'Confirm fixture payment' }).click();
       await expect(page.getByRole('button', { name: 'Confirming your payment…', exact: true })).toBeDisabled();
       await page.waitForURL('**/track/' + ticket);
-      await expect(page.getByText('Payment verified', { exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Order received.', exact: true })).toBeVisible();
       const order = (await fixture.db.query('select payment_status,inventory_committed,gateway_payment_id from public.elam_upi_orders where ticket=$1', [ticket])).rows[0];
       assert.equal(order.payment_status, 'paid'); assert.equal(order.inventory_committed, true); assert.ok(order.gateway_payment_id);
       assert.equal(verifyCalls, 1); assert.equal(sdkCalls, 2);

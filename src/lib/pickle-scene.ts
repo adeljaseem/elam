@@ -14,7 +14,7 @@ const smooth = (a: number, b: number, v: number) => {
   return x * x * (3 - 2 * x);
 };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const palette = { teal: '#0f5257', cream: '#fff6e4', yellow: '#ffc23d', leaf: '#4e8a22', chilli: '#e5533d' };
+const palette = { teal: '#1B4D2E', cream: '#F7F5E9', yellow: '#D9C9A7', leaf: '#6B8F5B', chilli: '#B36B3C' };
 
 /** A small, deterministic three-dimensional kitchen illustration. The caller
  * supplies scroll progress, schedules frames and handles motion preferences.
@@ -135,9 +135,10 @@ export function createPickleScene(canvas: HTMLCanvasElement, options: SceneOptio
   textures.add(labelTexture);
   labelTexture.colorSpace = THREE.SRGBColorSpace;
   labelTexture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-  function drawLabel(logo?: HTMLImageElement) {
+  function drawLabel(logo?: HTMLImageElement, paper?: HTMLImageElement) {
     const c = labelContext!;
     c.fillStyle = palette.cream; c.fillRect(0, 0, 1024, 660);
+    if (paper) c.drawImage(paper, 0, 0, 1024, 660);
     c.fillStyle = palette.yellow; c.fillRect(0, 0, 1024, 26); c.fillRect(0, 634, 1024, 26);
     c.fillStyle = palette.teal;
     c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -161,18 +162,23 @@ export function createPickleScene(canvas: HTMLCanvasElement, options: SceneOptio
   label.castShadow = false;
   label.renderOrder = 10;
   const logoImage = new Image();
-  logoImage.onload = () => {
+  const paperImage = new Image();
+  const loaded = (image: HTMLImageElement) => image.complete && image.naturalWidth > 0 ? image : undefined;
+  const repaintLabel = () => {
     if (disposed) return;
-    drawLabel(logoImage);
+    drawLabel(loaded(logoImage), loaded(paperImage));
     options.onRenderNeeded();
   };
-  logoImage.onerror = () => { /* The synchronous wordmark remains legible. */ };
-  logoImage.src = options.logoUrl || '/brand/elam-english-colour.svg';
+  logoImage.onload = repaintLabel;
+  paperImage.onload = repaintLabel;
+  // Fall back to the synchronous cream label if either local asset fails.
+  logoImage.src = options.logoUrl || '/brand/elam-heritage-logo.png';
+  paperImage.src = '/brand/elam-paper.webp';
 
   const lid = new THREE.Group();
   world.add(lid);
   const lidShell = mesh(geometry(new THREE.CylinderGeometry(1.01, 1.01, .32, 56, 1)), yellow, lid);
-  const lidTop = mesh(geometry(new THREE.CylinderGeometry(.965, .985, .08, 56)), matte('#ffc23d', .3), lid, 0, .18, 0);
+  const lidTop = mesh(geometry(new THREE.CylinderGeometry(.965, .985, .08, 56)), matte('#D9C9A7', .3), lid, 0, .18, 0);
   const lidRing = mesh(geometry(new THREE.TorusGeometry(.97, .035, 8, 56)), yellow, lid, 0, -.14, 0);
   lidRing.rotation.x = Math.PI / 2;
   for (let i = 0; i < 40; i++) {
@@ -187,10 +193,6 @@ export function createPickleScene(canvas: HTMLCanvasElement, options: SceneOptio
   const sealPod = mesh(sphere, green, lid, 0, .252, 0);
   sealPod.scale.set(.3, .012, .18);
   sealPod.rotation.y = -.5;
-  for (const x of [-.08, .08]) {
-    const eye = mesh(sphere, matte(palette.teal), lid, x, .269, .012);
-    eye.scale.set(.024, .01, .026);
-  }
   void lidShell; void lidTop;
 
   function carrot() {
@@ -353,6 +355,7 @@ export function createPickleScene(canvas: HTMLCanvasElement, options: SceneOptio
     disposed = true;
     logoImage.onload = null; logoImage.onerror = null;
     logoImage.removeAttribute('src');
+    paperImage.onload = null; paperImage.removeAttribute('src');
     geometries.forEach(g => g.dispose());
     materials.forEach(m => m.dispose());
     textures.forEach(t => t.dispose());
