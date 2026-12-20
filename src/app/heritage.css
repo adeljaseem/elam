@@ -270,7 +270,9 @@
 .storefront .community-heading { border-bottom: 1px solid var(--line); padding-bottom: 25px; grid-template-columns: minmax(0,1fr); }
 .storefront .community-brand { display: none; background: transparent !important; border-radius: 0 !important; border: 0 !important; box-shadow: none; transform: none; aspect-ratio: auto; }
 .storefront .community-brand .elam-logo { width: 100%; height: auto; }
-.storefront .community-photo img { border-radius: 2px; }
+.storefront .community-photo > .image-frame,
+.storefront .community-photo img { border-radius: 0; }
+.storefront .community-photo > figcaption { color: var(--ink-black); }
 .storefront .community-review blockquote { font-family: var(--editorial),Georgia,serif; }
 .storefront .community-note .button { max-width: 100%; }
 

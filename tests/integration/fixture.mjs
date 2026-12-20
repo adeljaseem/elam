@@ -2,7 +2,7 @@
 // No live account, credential, network call, or deployed database is used.
 import http from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
-import { createHmac } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 
@@ -96,6 +96,7 @@ export async function startFixture() {
   const unsigned = tokenPart({ alg: 'HS256', typ: 'JWT' }) + '.' + tokenPart({ sub: cfg.owner, role: 'authenticated', aud: 'authenticated', aal: 'aal1', exp: Math.floor(Date.now() / 1000) + 3600, iat: Math.floor(Date.now() / 1000), iss: 'isolated-fixture' });
   const accessToken = unsigned + '.' + createHmac('sha256', 'isolated-auth-fixture').update(unsigned).digest('base64url');
   const providerOrders = new Map(), payments = new Map(), refunds = new Map(), providerRequests = [];
+  const storageObjects = new Map(), uploadTokens = new Map(), readTokens = new Map();
   let providerCounter = 0, paymentCounter = 0, refundCounter = 0, createRequests = 0;
   const controls = { failNextCreateAfterCommit: false, failNextProviderRead: false, rejectNextProviderStatus: 0, delayNextCheckoutPlaceMs: 0, delayNextQuoteMs: 0, delayNextWebhookEnqueueReplyMs: 0 };
   const respond = (res, status, data, headers = {}) => { res.writeHead(status, { 'Content-Type': 'application/json', ...headers }); res.end(data === undefined ? '' : JSON.stringify(data)); };
@@ -139,6 +140,72 @@ export async function startFixture() {
       }
       if (url.pathname === '/auth/v1/user') return respond(res, req.headers.authorization === 'Bearer ' + accessToken ? 200 : 401, req.headers.authorization === 'Bearer ' + accessToken ? user : { error: 'Invalid fixture token' });
       if (url.pathname === '/auth/v1/logout') return respond(res, 200, {});
+      // Minimal isolated Storage implementation for photo/video acceptance.
+      // Signed upload tokens are scoped to a single immutable private object.
+      if (url.pathname.startsWith('/storage/v1/')) {
+        const path = url.pathname.slice('/storage/v1/'.length);
+        const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,HEAD,POST,PUT,OPTIONS',
+          'Access-Control-Allow-Headers': 'content-type,x-upsert,range', 'Access-Control-Expose-Headers': 'Content-Range,Accept-Ranges' };
+        if (req.method === 'OPTIONS') { res.writeHead(204,cors); return res.end(); }
+        const isService = req.headers.apikey === cfg.serviceKey;
+        const send = (status,data) => respond(res,status,data,cors);
+        const token = url.searchParams.get('token');
+        const store = async (key, upsert) => {
+          if (storageObjects.has(key) && !upsert) return send(409,{code:'ResourceAlreadyExists',message:'Object already exists'});
+          const [bucket,...parts] = key.split('/');
+          const raw = await body(req), type = req.headers['content-type'] || '';
+          const file = type.startsWith('multipart/form-data')
+            ? [...(await new Response(raw, {headers:{'Content-Type':type}}).formData()).values()].find(v => v instanceof File)
+            : new Blob([raw],{type});
+          if (!file) return send(400,{message:'File required'});
+          const limits = (await db.query('select file_size_limit,allowed_mime_types from storage.buckets where id=$1',[bucket])).rows[0];
+          if (!limits || file.size>Number(limits.file_size_limit) || !limits.allowed_mime_types.includes(file.type))
+            return send(400,{message:'Invalid storage file'});
+          storageObjects.set(key,{bytes:Buffer.from(await file.arrayBuffer()),type:file.type});
+          await db.query('insert into storage.objects(bucket_id,name) values($1,$2) on conflict(bucket_id,name) do nothing',[bucket,parts.join('/')]);
+          return send(200,{Key:key,Id:randomUUID()});
+        };
+        const serve = (key) => {
+          const object = storageObjects.get(key);
+          if (!object) return send(404,{code:'NoSuchKey',message:'Object missing'});
+          let bytes=object.bytes, status=200;
+          const headers={...cors,'Content-Type':object.type,'Accept-Ranges':'bytes','Cache-Control':'no-store'};
+          const match=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+          if (match) {
+            const start=Number(match[1]), end=Math.min(bytes.length-1,match[2]?Number(match[2]):bytes.length-1);
+            if(start>end){res.writeHead(416,{...cors,'Content-Range':'bytes */'+bytes.length});return res.end();}
+            headers['Content-Range']='bytes '+start+'-'+end+'/'+bytes.length;
+            bytes=bytes.subarray(start,end+1); status=206;
+          }
+          res.writeHead(status,{...headers,'Content-Length':bytes.length});
+          return res.end(req.method==='HEAD'?undefined:bytes);
+        };
+        let key;
+        if (path.startsWith('object/upload/sign/')) {
+          key=path.slice('object/upload/sign/'.length);
+          if (req.method==='POST' && isService) {
+            const t=randomUUID(); uploadTokens.set(t,key);
+            return send(200,{url:'/object/upload/sign/'+key+'?token='+t});
+          }
+          if (req.method==='PUT' && uploadTokens.get(token)===key) return await store(key,false);
+        } else if (path.startsWith('object/sign/')) {
+          key=path.slice('object/sign/'.length);
+          if (req.method==='POST' && isService && storageObjects.has(key)) {
+            const t=randomUUID(); readTokens.set(t,key);
+            return send(200,{signedURL:'/object/sign/'+key+'?token='+t});
+          }
+          if (['GET','HEAD'].includes(req.method) && readTokens.get(token)===key) return serve(key);
+        } else if (path.startsWith('object/info/') && req.method==='GET' && isService) {
+          key=path.slice('object/info/'.length);
+          const object=storageObjects.get(key);
+          return object?send(200,{size:object.bytes.length}):send(404,{code:'NoSuchKey',message:'Object missing'});
+        } else if (path.startsWith('object/') && isService) {
+          key=path.slice('object/'.length);
+          if (req.method==='GET') return serve(key);
+          if (req.method==='POST') return await store(key,req.headers['x-upsert']==='true');
+        }
+        return send(403,{message:'Private fixture object'});
+      }
       const role = req.headers.apikey === cfg.serviceKey ? 'service_role' : req.headers.apikey === cfg.publicKey ? (req.headers.authorization === 'Bearer ' + accessToken ? 'authenticated' : 'anon') : null;
       if (!role) return respond(res, 401, { message: 'Fixture API key required' });
       if (!url.pathname.startsWith('/rest/v1/')) return respond(res, 404, { message: 'Unsupported fixture path' });
@@ -154,7 +221,7 @@ export async function startFixture() {
           if (!/^elam_[A-Za-z0-9_]+$/.test(fn)) throw Error('Unsupported fixture function');
           const keys = Object.keys(input), params = keys.map(k => typeof input[k] === 'object' && input[k] !== null ? JSON.stringify(input[k]) : input[k]);
           const call = 'public.' + q(fn) + '(' + keys.map((k, i) => q(k) + ' => $' + (i + 1)).join(',') + ')';
-          if (['elam_public_gallery', 'elam_public_reviews'].includes(fn)) return { rpc: true, value: (await tx.query('select * from ' + call, params)).rows };
+          if (['elam_public_gallery', 'elam_public_reviews', 'elam_public_gallery_media', 'elam_public_reviews_media'].includes(fn)) return { rpc: true, value: (await tx.query('select * from ' + call, params)).rows };
           return { rpc: true, value: (await tx.query('select ' + call + ' as value', params)).rows[0]?.value ?? null };
         }
         const table = url.pathname.slice('/rest/v1/'.length);

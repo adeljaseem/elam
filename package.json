@@ -7,14 +7,20 @@
     "build": "next build --webpack",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --import tsx --test --test-concurrency=4 tests/*.test.*",
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "dev:local": "node scripts/dev-local.mjs",
     "start": "next start",
     "check": "npm run typecheck && npm test && npm run build",
     "start:production": "node scripts/start-production.mjs",
-    "launch:check": "node scripts/check-production.mjs"
+    "launch:check": "node scripts/check-production.mjs",
+    "prepare:video-tools": "node scripts/prepare-video-tools.mjs",
+    "prebuild": "npm run prepare:video-tools",
+    "predev": "npm run prepare:video-tools",
+    "predev:local": "npm run prepare:video-tools"
   },
   "dependencies": {
+    "@ffmpeg/core": "0.12.10",
+    "@ffmpeg/ffmpeg": "0.12.15",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",
     "next": "16.4.6",

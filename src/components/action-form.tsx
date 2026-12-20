@@ -3,6 +3,9 @@ import { useRouter } from 'next/navigation';
 import { createContext, useContext, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Spinner } from '@/components/loading-ui';
 import { ClientRequestError, requestJson, useActionProgress, withDeadline } from '@/lib/client-request';
+import { uploadCommunityVideo, VideoUploadError } from '@/lib/community/video-upload';
+import { videoAudioMode, type VideoAudioMode } from '@/lib/community/content';
+import { prepareVideoUpload, VideoPreparationError } from '@/lib/community/video-preparation';
 import { PhotoPreparationError, preparePhotoUpload } from '@/lib/photo-upload';
 type Result = { ok: boolean; message?: string; next?: string; external?: boolean };
 const Busy = createContext({ busy: false, label: '' });
@@ -32,6 +35,8 @@ export function ActionForm({
   multipart = false,
   photoField,
   photoHash,
+  videoField,
+  videoHash,
 }: {
   action: string;
   children: ReactNode;
@@ -39,16 +44,18 @@ export function ActionForm({
   multipart?: boolean;
   photoField?: string;
   photoHash?: string;
+  videoField?: string;
+  videoHash?: string;
 }) {
   const [notice, setNotice] = useState<Result | null>(null);
   const progress = useActionProgress();
   // Preserve exact prepared bytes on same-form retries. Gallery operations hash
   // the uploaded bytes, so re-encoding on a retry could break recovery.
-  const prepared = useRef<{source: File; file: File; hash?: string} | null>(null);
+  const prepared = useRef<{source: File; file: File; hash?: string; poster?: File; audioMode?: VideoAudioMode} | null>(null);
   const router = useRouter();
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!progress.begin(photoField ? 'Compressing photo…' : 'Working…')) return;
+    if (!progress.begin(videoField ? 'Preparing video…' : photoField ? 'Compressing photo…' : 'Working…')) return;
     setNotice(null);
     try {
       const form = e.currentTarget;
@@ -67,12 +74,26 @@ export function ActionForm({
         data.set(photoField, prepared.current.file);
         progress.updateLabel('Uploading photo…');
       }
-      const { response, data: result } = await requestJson<Result>(action, {
-        method: 'POST',
-        body: data,
-        headers: { accept: 'application/json' },
-        credentials: 'same-origin',
-      }, multipart ? 90_000 : 30_000);
+      if (videoField) {
+        const input = form.elements.namedItem(videoField);
+        const original = input instanceof HTMLInputElement ? input.files?.[0] : undefined;
+        if (!original) throw new VideoPreparationError('Choose a video before uploading.');
+        const audioMode = videoAudioMode(data.get('videoAudio'));
+        if (prepared.current?.source !== original || prepared.current.hash !== videoHash || prepared.current.audioMode !== audioMode) {
+          const {file, poster} = await prepareVideoUpload(original, videoHash, progress.updateLabel, audioMode);
+          prepared.current = {source: original, file, poster, hash: videoHash, audioMode};
+        }
+        data.set(videoField, prepared.current.file);
+        if (prepared.current.poster) data.set('poster', prepared.current.poster);
+      }
+      const { response, data: result } = videoField
+        ? await uploadCommunityVideo(action, data, videoField, videoHash, progress.updateLabel)
+        : await requestJson<Result>(action, {
+          method: 'POST',
+          body: data,
+          headers: { accept: 'application/json' },
+          credentials: 'same-origin',
+        }, multipart ? 90_000 : 30_000);
       if (!result || typeof result.ok !== 'boolean' ||
           (result.message !== undefined && typeof result.message !== 'string') ||
           (result.next !== undefined && typeof result.next !== 'string')) {
@@ -94,7 +115,7 @@ export function ActionForm({
     } catch (error) {
       setNotice({
         ok: false,
-        message: error instanceof PhotoPreparationError ? error.message : error instanceof ClientRequestError && error.kind === 'timeout'
+        message: error instanceof PhotoPreparationError || error instanceof VideoUploadError || error instanceof VideoPreparationError ? error.message : error instanceof ClientRequestError && error.kind === 'timeout'
           ? 'This is taking longer than expected. The change may have reached the shop. Refresh to check it before trying again.'
           : 'The connection was interrupted. Refresh to check the change before trying again.',
       });

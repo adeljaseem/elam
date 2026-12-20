@@ -1,4 +1,4 @@
-import { LoadingImage } from '@/components/loading-image';
+import { CommunityMedia } from '@/components/community/media';
 import Link from '@/components/pending-link';
 import { ChangeId, Field, AdminTop, needAdmin } from '@/components/admin-tools';
 import { ActionForm, Submit } from '@/components/action-form';
@@ -13,10 +13,10 @@ import {
 } from '@/lib/community/content';
 
 const manage = '/api/community/manage/';
-function DeleteEntry({ section, id, revision }: {
-  section: 'photo' | 'review' | 'invite'; id: string; revision?: number;
+function DeleteEntry({ section, id, revision, reviewId }: {
+  section: 'photo' | 'review' | 'invite'; id: string; revision?: number; reviewId?: string;
 }) {
-  const label = section === 'photo' ? 'gallery photo' : section === 'invite' ? 'invitation' : 'review';
+  const label = section === 'photo' ? (reviewId ? 'review attachment' : 'gallery media') : section === 'invite' ? 'invitation' : 'review';
   return (
     <details>
       <summary>Delete {label}</summary>
@@ -27,6 +27,7 @@ function DeleteEntry({ section, id, revision }: {
       <ActionForm action={manage + 'delete-' + section} className="stack">
         <ChangeId />
         <input type="hidden" name="id" value={id} />
+        {reviewId && <input type="hidden" name="reviewId" value={reviewId} />}
         {revision !== undefined && <input type="hidden" name="revision" value={revision} />}
         <label className="community-check">
           <input type="checkbox" name="confirmed" required />
@@ -37,29 +38,100 @@ function DeleteEntry({ section, id, revision }: {
     </details>
   );
 }
-function PhotoUpload({ draft }: { draft?: AdminPhoto }) {
+function PhotoUpload({ draft, reviewId }: { draft?: AdminPhoto; reviewId?: string }) {
   return (
     <ActionForm action={manage + 'photo'} multipart photoField="photo" photoHash={draft?.content_hash} className="stack">
       {draft ? <input type="hidden" name="operation" value={draft.id} /> : <ChangeId />}
+      {reviewId && <input type="hidden" name="reviewId" value={reviewId} />}
       <label className="field">
-        Kitchen, market or product photograph
+        {reviewId ? 'Photograph shared with this review' : 'Kitchen, market or product photograph'}
         <input type="file" required name="photo" accept="image/jpeg,image/png,image/webp" />
       </label>
       <p className="help">
         Choose a real JPEG, PNG or WebP photograph up to 30 MiB and 60 megapixels. Large photos are
-        automatically compressed before upload. The gallery removes camera metadata and prepares phone and desktop sizes.
+        automatically compressed before upload. ELAM removes camera metadata and prepares phone and desktop sizes.
       </p>
       <Field name="caption" label="Caption shown below the photo" value={draft?.caption} required max={320} />
       <Field name="alt" label="Image description for screen readers" value={draft?.alt} required max={240} />
       <label className="community-check">
         <input type="checkbox" name="consent" required />
-        <span>
-          This is an actual photograph, and ELAM has permission to publish it and any identifiable people in
-          it.
-        </span>
+        <span>This is an actual photograph, and ELAM has permission to publish it and any identifiable people in it{reviewId ? ' with this customer review' : ''}.</span>
       </label>
       <Submit busyText="Uploading…">{draft ? 'Finish this transfer' : 'Upload as draft'}</Submit>
     </ActionForm>
+  );
+}
+function VideoUpload({ draft, reviewId }: { draft?: AdminPhoto; reviewId?: string }) {
+  return (
+    <ActionForm action={manage + 'video-prepare'} multipart videoField="video" videoHash={draft?.content_hash} className="stack">
+      {draft ? <input type="hidden" name="operation" value={draft.id} /> : <ChangeId />}
+      {reviewId && <input type="hidden" name="reviewId" value={reviewId} />}
+      <label className="field">
+        {reviewId ? 'Video shared with this review' : 'Kitchen, market or product video'}
+        <input type="file" required name="video" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" />
+      </label>
+      <p className="help">
+        Choose an MP4, MOV or WebM up to 150 MiB and 2 minutes. ELAM automatically converts it to a mobile-friendly MP4,
+        removes embedded camera and location metadata, and creates a cover from the opening frame before uploading (maximum 30 MiB).
+        Keep this page open while the video is prepared; the first use may take longer.
+        Add a description of the key action or dialogue for accessibility.
+      </p>
+      <fieldset className="video-audio-options">
+        <legend>Video audio</legend>
+        <label className="community-check">
+          <input type="radio" name="videoAudio" value="keep" defaultChecked required />
+          <span>Unmuted — keep original audio</span>
+        </label>
+        <label className="community-check">
+          <input type="radio" name="videoAudio" value="mute" required />
+          <span>Muted — remove audio from the uploaded video</span>
+        </label>
+        <p className="help">Your original file is unchanged. A muted upload has no audio track; to restore sound later, upload the original again.{draft ? ' To finish this draft, select the same audio option you used originally.' : ''}</p>
+      </fieldset>
+      <Field name="caption" label="Caption shown below the video" value={draft?.caption} required max={320} />
+      <Field name="alt" label="Accessible video description" value={draft?.alt} required max={240} />
+      <label className="community-check">
+        <input type="checkbox" name="consent" required />
+        <span>ELAM has permission to publish this video, including any identifiable people and audio{reviewId ? ' with this customer review' : ''}.</span>
+      </label>
+      <Submit busyText="Uploading…">{draft ? 'Finish this transfer' : 'Upload video as draft'}</Submit>
+    </ActionForm>
+  );
+}
+
+function MediaEntry({ media, reviewId }: { media: AdminPhoto; reviewId?: string }) {
+  const video = media.media_kind === 'video';
+  return (
+    <article className={reviewId ? 'community-attachment' : 'community-entry'}>
+      <p className="meta">
+        {video ? 'Video' : 'Photo'} · {media.published ? 'Published' : media.ready ? 'Draft' : 'Transfer incomplete'}
+      </p>
+      {media.ready ? (
+        <>
+          <CommunityMedia media={media} preview />
+          <ActionForm key={media.revision} action={manage + 'photo-edit'} className="stack">
+            <ChangeId />
+            <input type="hidden" name="id" value={media.id} />
+            <input type="hidden" name="revision" value={media.revision} />
+            {reviewId && <input type="hidden" name="reviewId" value={reviewId} />}
+            <Field name="caption" label="Caption" required max={320} value={media.caption} />
+            <Field name="alt" label={video ? 'Accessible video description' : 'Image description'} required max={240} value={media.alt} />
+            <label className="community-check">
+              <input type="checkbox" name="publish" defaultChecked={media.published} />
+              <span>{reviewId ? 'Show this attachment when the review is published' : 'Show this media in the public gallery'}</span>
+            </label>
+            <Submit>Save {video ? 'video' : 'photo'}</Submit>
+          </ActionForm>
+        </>
+      ) : (
+        <details>
+          <summary>Resume the original upload</summary>
+          <p>The original uploader can select the same file to finish this draft. For compressed photos, use the original browser.</p>
+          {video ? <VideoUpload draft={media} reviewId={reviewId} /> : <PhotoUpload draft={media} reviewId={reviewId} />}
+        </details>
+      )}
+      <DeleteEntry section="photo" id={media.id} revision={media.revision} reviewId={reviewId} />
+    </article>
   );
 }
 function ManualReview() {
@@ -68,7 +140,7 @@ function ManualReview() {
       <summary>Record a review shared directly with ELAM</summary>
       <p>
         Use the customer’s words and rating exactly as supplied. Record where they agreed to publication. Keep
-        private contact details out of the public fields.
+        private contact details out of the public fields. Save the review first to attach photographs or videos.
       </p>
       <ActionForm action={manage + 'record'} className="stack">
         <ChangeId />
@@ -116,8 +188,9 @@ export default async function AdminCommunity({
     tab === 'gallery'
       ? db
           .from('elam_gallery')
-          .select('id,caption,alt,width,height,ready,published,revision,content_hash')
+          .select('id,caption,alt,width,height,ready,published,revision,content_hash,media_kind,review_id')
           .is('deleted_at', null)
+          .is('review_id', null)
           .order('created_at', { ascending: false })
       : tab === 'reviews'
         ? db
@@ -132,12 +205,19 @@ export default async function AdminCommunity({
             .order('created_at', { ascending: false });
   const { data, error } = await listing.order('id', { ascending: false }).range(begin, begin + pageSize);
   const rows = (data || []).slice(0, pageSize);
+  const attachments = tab === 'reviews' && rows.length
+    ? await db.from('elam_gallery')
+        .select('id,caption,alt,width,height,ready,published,revision,content_hash,media_kind,review_id')
+        .in('review_id', rows.map(row => row.id)).is('deleted_at', null)
+        .order('created_at').order('id')
+    : { data: [], error: null };
+  const reviewMedia = (attachments.data || []) as AdminPhoto[];
   return (
     <>
       <AdminTop title="Community" tab="community" email={user.email} />
       <nav className="community-tabs" aria-label="Community sections">
         {[
-          ['gallery', 'Gallery photos'],
+          ['gallery', 'Gallery media'],
           ['reviews', 'Review moderation'],
           ['invites', 'Invitations'],
         ].map(([key, label]) => (
@@ -168,46 +248,14 @@ export default async function AdminCommunity({
                 <summary>Add a gallery photograph</summary>
                 <PhotoUpload />
               </details>
+              <details className="admin-card">
+                <summary>Add a gallery video</summary>
+                <VideoUpload />
+              </details>
               <section className="admin-card">
-                <h2>Gallery photographs</h2>
-                {!rows.length && <p>No photographs on this page.</p>}
-                {(rows as AdminPhoto[]).map((photo) => (
-                  <article className="community-entry" key={photo.id}>
-                    <p className="meta">
-                      {photo.published ? 'Published' : photo.ready ? 'Draft' : 'Transfer incomplete'}
-                    </p>
-                    {photo.ready ? (
-                      <>
-                        <LoadingImage
-                          src={'/api/community/photo/' + photo.id + '?preview=1&size=small'}
-                          loading="lazy"
-                          width={photo.width}
-                          height={photo.height}
-                          alt={photo.alt}
-                        />
-                        <ActionForm key={photo.revision} action={manage + 'photo-edit'} className="stack">
-                          <ChangeId />
-                          <input type="hidden" name="id" value={photo.id} />
-                          <input type="hidden" name="revision" value={photo.revision} />
-                          <Field name="caption" label="Caption" required max={320} value={photo.caption} />
-                          <Field name="alt" label="Image description" required max={240} value={photo.alt} />
-                          <label className="community-check">
-                            <input type="checkbox" name="publish" defaultChecked={photo.published} />
-                            <span>Show this photo in the public gallery</span>
-                          </label>
-                          <Submit>Save photo</Submit>
-                        </ActionForm>
-                      </>
-                    ) : (
-                      <details>
-                        <summary>Resume the original upload</summary>
-                        <p>The original uploader can select the same file in the original browser to finish this draft.</p>
-                        <PhotoUpload draft={photo} />
-                      </details>
-                    )}
-                    <DeleteEntry section="photo" id={photo.id} revision={photo.revision} />
-                  </article>
-                ))}
+                <h2>Gallery photos &amp; videos</h2>
+                {!rows.length && <p>No media on this page.</p>}
+                {(rows as AdminPhoto[]).map((media) => <MediaEntry key={media.id} media={media} />)}
               </section>
             </>
           )}
@@ -245,6 +293,23 @@ export default async function AdminCommunity({
                       </label>
                       <Submit>Save visibility</Submit>
                     </ActionForm>
+                    <section className="community-attachments">
+                      <h3>Review photos &amp; videos</h3>
+                      {attachments.error ? <p role="alert">Attachments could not be loaded. Refresh before editing them.</p> : (
+                        <>
+                          <p className="help">Attachments are visible only when both the attachment and the review are published. Up to six per review.</p>
+                          {reviewMedia.filter(media => media.review_id === review.id).length < 6 && (
+                            <>
+                              <details><summary>Attach a photograph</summary><PhotoUpload reviewId={review.id} /></details>
+                              <details><summary>Attach a video</summary><VideoUpload reviewId={review.id} /></details>
+                            </>
+                          )}
+                          {reviewMedia.filter(media => media.review_id === review.id).map(media => (
+                            <MediaEntry key={media.id} media={media} reviewId={review.id} />
+                          ))}
+                        </>
+                      )}
+                    </section>
                     <DeleteEntry section="review" id={review.id} revision={review.revision} />
                   </article>
                 ))}

@@ -3,12 +3,12 @@ import { Pager } from '@/components/community/pager';
 import { published } from '@/lib/community/data';
 import { pageNumber, type Photo } from '@/lib/community/content';
 import { ElamLogo } from '@/components/brand';
-import { LoadingImage } from '@/components/loading-image';
+import { CommunityMedia } from '@/components/community/media';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Kitchen gallery',
-  description: 'Photographs from ELAM’s family kitchen and local markets in Kerala.',
+  description: 'Photographs and videos from ELAM’s family kitchen and local markets in Kerala.',
   alternates: { canonical: '/gallery' },
 };
 export default async function Gallery({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
@@ -28,33 +28,12 @@ export default async function Gallery({ searchParams }: { searchParams: Promise<
       </header>
       {rows.length ? (
         <div className="community-grid">
-          {rows.map((photo, i) => {
-            const url = '/api/community/photo/' + photo.id;
-            const thumbWidth = Math.max(
-              1,
-              Math.round(photo.width * Math.min(1, 600 / Math.max(photo.width, photo.height))),
-            );
-            return (
-              <figure className="community-photo" key={photo.id}>
-                <LoadingImage
-                  frameStyle={{ maxWidth: 'none' }}
-                  src={url + '?size=small'}
-                  srcSet={
-                    thumbWidth < photo.width
-                      ? url + '?size=small ' + thumbWidth + 'w, ' + url + ' ' + photo.width + 'w'
-                      : undefined
-                  }
-                  sizes="(max-width: 600px) 94vw, (max-width: 860px) 47vw, 390px"
-                  alt={photo.alt}
-                  width={photo.width}
-                  height={photo.height}
-                  loading={i === 0 ? 'eager' : 'lazy'}
-                  decoding="async"
-                />
-                <figcaption>{photo.caption}</figcaption>
-              </figure>
-            );
-          })}
+          {rows.map((media, i) => (
+            <figure className="community-photo" key={media.id}>
+              <CommunityMedia media={media} eager={i === 0} />
+              <figcaption>{media.caption}</figcaption>
+            </figure>
+          ))}
         </div>
       ) : (
         <CommunityEmpty type="gallery" failed={failed} older={page > 1} />

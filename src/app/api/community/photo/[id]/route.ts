@@ -25,6 +25,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         .select('content_hash')
         .eq('id', id)
         .eq('ready', true)
+        .eq('media_kind', 'photo')
         .maybeSingle();
       if (result.error) throw Error('Photo lookup unavailable');
       hash = result.data?.content_hash;

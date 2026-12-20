@@ -1,0 +1,13 @@
+ELAM's optional administrator video preparation uses:
+- @ffmpeg/ffmpeg 0.12.15 (MIT), https://github.com/ffmpegwasm/ffmpeg.wasm
+- @ffmpeg/core 0.12.10 (GPL-2.0-or-later), including FFmpeg and libx264.
+  Core source/build scripts: https://github.com/ffmpegwasm/ffmpeg.wasm
+  Package release: https://www.npmjs.com/package/@ffmpeg/core/v/0.12.10
+  Upstream project: https://github.com/ffmpegwasm/ffmpeg.wasm
+  FFmpeg licensing: https://ffmpeg.org/legal.html
+  x264: https://code.videolan.org/videolan/x264
+The WebAssembly executable is distributed separately from ELAM application
+code and runs in its own browser worker. Refer to upstream copyright,
+licenses and build scripts for the bundled libraries. Distributors must
+make the complete corresponding source, including build scripts and linked
+libraries, available as required by the applicable licenses.

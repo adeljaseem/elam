@@ -3,6 +3,7 @@ import { CommunityEmpty } from '@/components/community/editorial';
 import { Pager } from '@/components/community/pager';
 import { published } from '@/lib/community/data';
 import { pageNumber, type Review } from '@/lib/community/content';
+import { CommunityMedia } from '@/components/community/media';
 import { ElamLogo } from '@/components/brand';
 
 export const dynamic = 'force-dynamic';
@@ -30,14 +31,24 @@ export default async function Reviews({ searchParams }: { searchParams: Promise<
       {rows.length ? (
         <div className="community-reviews">
           {rows.map((review) => (
-            <figure className="community-review" key={review.id}>
+            <article className="community-review" key={review.id}>
               <div className="community-rating">{review.stars} out of 5</div>
               <blockquote>{review.body}</blockquote>
-              <figcaption>
+              <div className="community-review-byline">
                 <strong>{review.display_name}</strong>
                 <span>{review.product}</span>
-              </figcaption>
-            </figure>
+              </div>
+              {!!review.media?.length && (
+                <div className="community-review-media" role="group" aria-label="Media shared with this review">
+                  {review.media.map((media) => (
+                    <figure key={media.id}>
+                      <CommunityMedia media={media} />
+                      <figcaption>{media.caption}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
+            </article>
           ))}
         </div>
       ) : (

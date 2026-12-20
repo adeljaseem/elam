@@ -21,6 +21,12 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // The encoder is loaded only by upload forms. Bump the directory version
+      // whenever its pinned dependencies change.
+      {
+        source: '/video-tools/v1/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
       ...['/track/:path*', '/pay/:path*', '/checkout', '/cart', '/reviews/write', '/admin/:path*'].map((source) => ({
         source,
         headers: [

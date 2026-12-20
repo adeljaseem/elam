@@ -6,7 +6,7 @@ export async function published<T extends Photo | Review>(section: 'gallery' | '
   const db = publicDb();
   if (!db) return { rows: [] as T[], more: false, failed: false };
   try {
-    const { data, error } = await db.rpc(`elam_public_${section}`, { p_page: page });
+    const { data, error } = await db.rpc(`elam_public_${section}_media`, { p_page: page });
     if (error || !Array.isArray(data)) throw Error('Public content unavailable');
     return {
       rows: data.slice(0, pageSize) as T[],
